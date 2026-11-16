@@ -1,0 +1,80 @@
+
+import json
+import getpass
+from pathlib import Path
+import mysql.connector
+
+# Yelp 评论数据文件（修改成自己的）
+file_path = (
+    Path.home()
+    / "自己的本地文件地址/yelp_academic_dataset_review.json"
+)
+
+# 连接 MySQL
+conn = mysql.connector.connect(
+    host="localhost",
+    user="root",
+    password=getpass.getpass("请输入 MySQL 密码: "),
+    database="yelp_project"
+)
+
+cursor = conn.cursor()
+
+# review 表的全部 9 个字段
+sql = """
+INSERT INTO review (
+    review_id, user_id, business_id, stars,
+    useful, funny, cool, text, date
+)
+VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+ON DUPLICATE KEY UPDATE review_id = review_id
+"""
+
+count = 0
+batch_size = 1000
+batch = []
+
+try:
+    with open(file_path, "r", encoding="utf-8") as file:
+        for line in file:
+            data = json.loads(line)
+
+            values = (
+                data["review_id"],
+                data["user_id"],
+                data["business_id"],
+                data["stars"],
+                data.get("useful"),
+                data.get("funny"),
+                data.get("cool"),
+                data.get("text"),
+                data.get("date")
+            )
+
+            batch.append(values)
+            count += 1
+
+            # 每 1000 条批量插入并提交
+            if len(batch) >= batch_size:
+                cursor.executemany(sql, batch)
+                conn.commit()
+                batch.clear()
+
+                if count % 10000 == 0:
+                    print(f"已处理 {count:,} 条 review 数据", flush=True)
+
+    # 提交最后不足 1000 条的数据
+    if batch:
+        cursor.executemany(sql, batch)
+        conn.commit()
+
+    print(f"\n导入完成！共处理 {count:,} 条 review 数据。")
+
+except Exception:
+    conn.rollback()
+    print(f"导入中断，已读取 {count:,} 条，请检查报错。")
+    raise
+
+finally:
+    cursor.close()
+    conn.close()
