@@ -1,0 +1,93 @@
+CREATE DATABASE yelp_project;
+USE yelp_project;
+
+
+CREATE DATABASE IF NOT EXISTS yelp_project
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_unicode_ci;
+
+USE yelp_project;
+
+-- 1. BUSINESS：14 个原始字段
+CREATE TABLE business (
+    business_id VARCHAR(32) PRIMARY KEY,
+    name VARCHAR(255),
+    address VARCHAR(500),
+    city VARCHAR(120),
+    state VARCHAR(20),
+    postal_code VARCHAR(20),
+    latitude DECIMAL(10,7),
+    longitude DECIMAL(10,7),
+    stars DECIMAL(2,1),
+    review_count INT,
+    is_open TINYINT,
+    attributes JSON,
+    categories TEXT,
+    hours JSON,
+
+    INDEX idx_business_city_state (city, state),
+    INDEX idx_business_stars (stars)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 2. USER：22 个原始字段
+CREATE TABLE `user` (
+    user_id VARCHAR(32) PRIMARY KEY,
+    name VARCHAR(255),
+    review_count INT,
+    yelping_since DATETIME,
+    useful BIGINT,
+    funny BIGINT,
+    cool BIGINT,
+    elite TEXT,
+    friends LONGTEXT,
+    fans INT,
+    average_stars DECIMAL(3,2),
+
+    compliment_hot INT,
+    compliment_more INT,
+    compliment_profile INT,
+    compliment_cute INT,
+    compliment_list INT,
+    compliment_note INT,
+    compliment_plain INT,
+    compliment_cool INT,
+    compliment_funny INT,
+    compliment_writer INT,
+    compliment_photos INT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 3. REVIEW：9 个原始字段
+CREATE TABLE review (
+    review_id VARCHAR(32) PRIMARY KEY,
+    user_id VARCHAR(32),
+    business_id VARCHAR(32),
+    stars TINYINT,
+    useful BIGINT,
+    funny BIGINT,
+    cool BIGINT,
+    text LONGTEXT,
+    `date` DATETIME,
+
+    INDEX idx_review_user (user_id),
+    INDEX idx_review_business (business_id),
+    INDEX idx_review_date (`date`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 4. TIP：5 个原始字段 + 1 个自增主键
+CREATE TABLE tip (
+    tip_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id VARCHAR(32),
+    business_id VARCHAR(32),
+    text LONGTEXT,
+    `date` DATETIME,
+    compliment_count INT,
+
+    INDEX idx_tip_user (user_id),
+    INDEX idx_tip_business (business_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 5. CHECKIN：2 个原始字段
+CREATE TABLE checkin (
+    business_id VARCHAR(32) PRIMARY KEY,
+    `date` LONGTEXT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
