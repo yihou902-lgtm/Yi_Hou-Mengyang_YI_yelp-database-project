@@ -1,0 +1,92 @@
+
+import json
+import getpass
+from pathlib import Path
+import mysql.connector
+
+# Yelp user.json 文件路径（修改成自己的）
+file_path = (
+    Path.home()
+    / "自己本地的地址/yelp_academic_dataset_user.json"
+)
+
+# 连接 MySQL
+conn = mysql.connector.connect(
+    host="localhost",
+    user="root",
+    password=getpass.getpass("请输入 MySQL 密码: "),
+    database="yelp_project"
+)
+
+cursor = conn.cursor()
+
+# 导入全部 22 个字段
+sql = """
+INSERT INTO `user` (
+    user_id, name, review_count, yelping_since,
+    useful, funny, cool, elite, friends,
+    fans, average_stars,
+    compliment_hot, compliment_more, compliment_profile,
+    compliment_cute, compliment_list, compliment_note,
+    compliment_plain, compliment_cool, compliment_funny,
+    compliment_writer, compliment_photos
+)
+VALUES (
+    %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
+    %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s
+)
+ON DUPLICATE KEY UPDATE user_id = user_id
+"""
+
+count = 0
+batch_size = 1000
+
+try:
+    with open(file_path, "r", encoding="utf-8") as file:
+        for line in file:
+            data = json.loads(line)
+
+            values = (
+                data["user_id"],
+                data.get("name"),
+                data.get("review_count"),
+                data.get("yelping_since"),
+                data.get("useful"),
+                data.get("funny"),
+                data.get("cool"),
+                data.get("elite"),
+                data.get("friends"),
+                data.get("fans"),
+                data.get("average_stars"),
+                data.get("compliment_hot"),
+                data.get("compliment_more"),
+                data.get("compliment_profile"),
+                data.get("compliment_cute"),
+                data.get("compliment_list"),
+                data.get("compliment_note"),
+                data.get("compliment_plain"),
+                data.get("compliment_cool"),
+                data.get("compliment_funny"),
+                data.get("compliment_writer"),
+                data.get("compliment_photos")
+            )
+
+            cursor.execute(sql, values)
+            count += 1
+
+            # 每 1000 条提交一次
+            if count % batch_size == 0:
+                conn.commit()
+                print(f"已处理 {count:,} 条 user 数据", flush=True)
+
+    conn.commit()
+    print(f"\n导入完成！共处理 {count:,} 条 user 数据。")
+
+except Exception:
+    conn.rollback()
+    print(f"导入中断，已处理 {count:,} 条，请检查报错。")
+    raise
+
+finally:
+    cursor.close()
+    conn.close()
