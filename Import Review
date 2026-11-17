@@ -1,138 +1,272 @@
 
 import json
+import csv
 import getpass
 from pathlib import Path
+
 import mysql.connector
 from mysql.connector import errorcode
 
-# 文件路径（修改成自己的）
-project_dir = Path.home() / "Documents/jhu_school/database/project"
-file_path = project_dir / "archive/yelp_academic_dataset_review.json"
-log_path = project_dir / "skipped_reviews.csv"
+# ==================================================
+# 1. 配置区域：每个人只需要修改这里
+# ==================================================
 
-# 连接 MySQL
+# 改成自己存放 Yelp JSON 文件的文件夹
+DATA_DIR = Path.home() / "Documents/jhu_school/database/project/archive"
+
+# JSON 文件名称
+JSON_FILE = DATA_DIR / "yelp_academic_dataset_review.json"
+
+# MySQL 连接信息
+DB_HOST = "localhost"
+DB_USER = "root"
+DB_NAME = "yelp_project"
+
+# 每批提交多少条
+BATCH_SIZE = 1000
+
+# 每处理多少条显示一次进度
+PRINT_EVERY = 10000
+
+# 进度和错误日志保存在 JSON 文件旁边
+PROGRESS_FILE = DATA_DIR / "review_import_progress.json"
+ERROR_FILE = DATA_DIR / "review_import_errors.csv"
+
+# ==================================================
+# 2. 检查文件
+# ==================================================
+
+if not JSON_FILE.is_file():
+    raise FileNotFoundError(
+        f"找不到 JSON 文件：{JSON_FILE}\n"
+        "请检查 DATA_DIR 是否正确。"
+    )
+
+# ==================================================
+# 3. 读取断点
+# ==================================================
+
+def load_progress():
+    if not PROGRESS_FILE.exists():
+        return 0
+
+    with PROGRESS_FILE.open("r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    return int(data.get("last_line", 0))
+
+
+def save_progress(last_line):
+    temp_file = PROGRESS_FILE.with_suffix(".tmp")
+
+    with temp_file.open("w", encoding="utf-8") as f:
+        json.dump(
+            {"last_line": last_line},
+            f,
+            indent=2
+        )
+
+    temp_file.replace(PROGRESS_FILE)
+
+
+# ==================================================
+# 4. 连接数据库
+# ==================================================
+
+password = getpass.getpass("请输入 MySQL 密码: ")
+
 conn = mysql.connector.connect(
-    host="localhost",
-    user="root",
-    password=getpass.getpass("请输入 MySQL 密码: "),
-    database="yelp_project"
+    host=DB_HOST,
+    user=DB_USER,
+    password=password,
+    database=DB_NAME,
+    autocommit=False
 )
 
-cursor = conn.cursor()
+# 真正的参数化 SQL，避免特殊评论文本造成语法错误
+cursor = conn.cursor(prepared=True)
 
-# review 表全部 9 个字段
-sql = """
+# ==================================================
+# 5. SQL
+# ==================================================
+
+SQL = """
 INSERT INTO review (
-    review_id, user_id, business_id, stars,
-    useful, funny, cool, text, date
+    review_id,
+    user_id,
+    business_id,
+    stars,
+    useful,
+    funny,
+    cool,
+    text,
+    `date`
 )
-VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
-ON DUPLICATE KEY UPDATE review_id = review_id
+VALUES (
+    %s, %s, %s, %s, %s,
+    %s, %s, %s, %s
+)
+ON DUPLICATE KEY UPDATE
+    review_id = review_id
 """
 
-batch_size = 1000
-batch = []
+# ==================================================
+# 6. 初始化统计
+# ==================================================
+
+start_line = load_progress()
 
 processed = 0
+inserted = 0
+duplicates = 0
 skipped = 0
-successful_batches = 0
 
+batch_count = 0
+last_committed_line = start_line
 
-def insert_batch(rows, log_file):
-    global skipped, successful_batches
+print("\n========== Yelp Review Import ==========")
+print(f"JSON 文件：{JSON_FILE}")
+print(f"数据库：{DB_NAME}")
+print(f"上次完成行号：{start_line:,}")
 
-    if not rows:
-        return
+if start_line == 0:
+    print("模式：从头开始导入")
+else:
+    print(f"模式：断点续传，从第 {start_line + 1:,} 行开始")
 
-    try:
-        # 正常情况：整批插入
-        cursor.executemany(sql, rows)
-        conn.commit()
-        successful_batches += 1
+print("========================================\n")
 
-    except mysql.connector.IntegrityError as e:
-        conn.rollback()
+# ==================================================
+# 7. 导入
+# ==================================================
 
-        # 只处理外键关联失败
-        if e.errno != errorcode.ER_NO_REFERENCED_ROW_2:
-            raise
+try:
+    with JSON_FILE.open("r", encoding="utf-8") as file, \
+         ERROR_FILE.open("a", encoding="utf-8", newline="") as error_file:
 
-        # 整批失败后，逐条检查
-        for row in rows:
+        writer = csv.writer(error_file)
+
+        if ERROR_FILE.stat().st_size == 0:
+            writer.writerow([
+                "line_number",
+                "review_id",
+                "user_id",
+                "business_id",
+                "error"
+            ])
+
+        for line_number, line in enumerate(file, start=1):
+
+            # 跳过已经成功提交的部分
+            if line_number <= start_line:
+                continue
+
+            review_id = ""
+            user_id = ""
+            business_id = ""
+
             try:
-                cursor.execute(sql, row)
+                data = json.loads(line)
 
-            except mysql.connector.IntegrityError as row_error:
-                conn.rollback()
+                review_id = data["review_id"]
+                user_id = data["user_id"]
+                business_id = data["business_id"]
 
-                if row_error.errno == errorcode.ER_NO_REFERENCED_ROW_2:
+                values = (
+                    review_id,
+                    user_id,
+                    business_id,
+                    data["stars"],
+                    data.get("useful"),
+                    data.get("funny"),
+                    data.get("cool"),
+                    data.get("text"),
+                    data.get("date")
+                )
+
+                cursor.execute(SQL, values)
+
+                if cursor.rowcount == 1:
+                    inserted += 1
+                else:
+                    duplicates += 1
+
+            except mysql.connector.IntegrityError as e:
+
+                if e.errno == errorcode.ER_NO_REFERENCED_ROW_2:
                     skipped += 1
 
-                    # 保存跳过的 review_id、user_id、business_id
-                    log_file.write(
-                        f"{row[0]},{row[1]},{row[2]}\n"
-                    )
+                    writer.writerow([
+                        line_number,
+                        review_id,
+                        user_id,
+                        business_id,
+                        str(e)
+                    ])
 
-                    print(
-                        f"跳过无法关联的评论: {row[0]}",
-                        flush=True
-                    )
                 else:
                     raise
 
-        conn.commit()
+            except (json.JSONDecodeError, KeyError, ValueError) as e:
+                skipped += 1
 
+                writer.writerow([
+                    line_number,
+                    review_id,
+                    user_id,
+                    business_id,
+                    str(e)
+                ])
 
-try:
-    with open(file_path, "r", encoding="utf-8") as file, \
-         open(log_path, "w", encoding="utf-8") as log_file:
-
-        log_file.write("review_id,user_id,business_id\n")
-
-        for line in file:
-            data = json.loads(line)
-
-            values = (
-                data["review_id"],
-                data["user_id"],
-                data["business_id"],
-                data["stars"],
-                data.get("useful"),
-                data.get("funny"),
-                data.get("cool"),
-                data.get("text"),
-                data.get("date")
-            )
-
-            batch.append(values)
             processed += 1
+            batch_count += 1
 
-            if len(batch) >= batch_size:
-                insert_batch(batch, log_file)
-                batch.clear()
+            # 每 1000 条提交一次
+            if batch_count >= BATCH_SIZE:
+                conn.commit()
+                save_progress(line_number)
 
-                if processed % 10000 == 0:
-                    print(
-                        f"已处理 {processed:,} 条评论，"
-                        f"跳过 {skipped:,} 条",
-                        flush=True
-                    )
+                last_committed_line = line_number
+                batch_count = 0
 
-        # 最后一批
-        if batch:
-            insert_batch(batch, log_file)
-            batch.clear()
+            # 每 10000 条输出一次进度
+            if processed % PRINT_EVERY == 0:
+                print(
+                    f"行号 {line_number:,} | "
+                    f"新增 {inserted:,} | "
+                    f"重复 {duplicates:,} | "
+                    f"跳过 {skipped:,}",
+                    flush=True
+                )
 
-    print("\n==========================")
-    print("Review 数据导入完成！")
-    print(f"总共读取: {processed:,} 条")
-    print(f"外键失败跳过: {skipped:,} 条")
-    print(f"跳过记录文件: {log_path}")
-    print("==========================")
+        # 提交最后不足 1000 条的数据
+        conn.commit()
+        save_progress(line_number if processed else start_line)
 
-except Exception:
+    print("\n========== 导入完成 ==========")
+    print(f"本次读取：{processed:,}")
+    print(f"新增：{inserted:,}")
+    print(f"重复：{duplicates:,}")
+    print(f"跳过：{skipped:,}")
+    print(f"进度文件：{PROGRESS_FILE}")
+    print(f"错误日志：{ERROR_FILE}")
+    print("================================")
+
+except KeyboardInterrupt:
     conn.rollback()
-    print(f"\n导入中断，已读取 {processed:,} 条")
+
+    print("\n用户中断导入。")
+    print(f"最后保存的断点：{last_committed_line:,}")
+    print("下次运行会自动继续。")
+
+except Exception as e:
+    conn.rollback()
+
+    print("\n导入异常中断！")
+    print(f"错误类型：{type(e).__name__}")
+    print(f"错误信息：{e}")
+    print(f"最后保存的断点：{last_committed_line:,}")
+    print("已提交的数据不会被清空。")
     raise
 
 finally:
