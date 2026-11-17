@@ -91,3 +91,168 @@ CREATE TABLE checkin (
     business_id VARCHAR(32) PRIMARY KEY,
     `date` LONGTEXT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+
+
+
+
+USE yelp_project;
+
+-- ============================================
+-- 1. business_category
+-- 商家类别表
+-- ============================================
+
+CREATE TABLE IF NOT EXISTS business_category (
+    business_id VARCHAR(32) NOT NULL,
+    category VARCHAR(255) NOT NULL,
+
+    -- 组合主键：防止同一商家重复出现同一类别
+    PRIMARY KEY (business_id, category),
+
+    -- 按类别搜索商家
+    INDEX idx_category (category),
+
+    -- 关联 business 表
+    CONSTRAINT fk_category_business
+        FOREIGN KEY (business_id)
+        REFERENCES business(business_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+) ENGINE=InnoDB
+  DEFAULT CHARSET=utf8mb4;
+
+
+-- ============================================
+-- 2. review_sentiment
+-- 评论情感分析结果表
+-- ============================================
+
+CREATE TABLE IF NOT EXISTS review_sentiment (
+    review_id VARCHAR(32) NOT NULL,
+
+    -- Positive / Neutral / Negative
+    sentiment_label VARCHAR(20) NOT NULL,
+
+    -- 情感极性分数：-1 到 1
+    sentiment_score FLOAT NOT NULL,
+
+    -- 分类模型的置信度：0 到 1
+    -- 如果模型不提供置信度，可以为空
+    confidence_score FLOAT DEFAULT NULL,
+
+    -- NLP 模型名称
+    model_name VARCHAR(100) NOT NULL,
+
+    -- 分析时间
+    analyzed_at DATETIME
+        DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (review_id),
+
+    -- 按情感类别查询
+    INDEX idx_sentiment_label (sentiment_label),
+
+    -- 关联 review 表
+    CONSTRAINT fk_sentiment_review
+        FOREIGN KEY (review_id)
+        REFERENCES review(review_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+
+    CONSTRAINT chk_sentiment_label
+        CHECK (
+            sentiment_label IN (
+                'Positive',
+                'Neutral',
+                'Negative'
+            )
+        ),
+
+    CONSTRAINT chk_sentiment_score
+        CHECK (
+            sentiment_score BETWEEN -1 AND 1
+        ),
+
+    CONSTRAINT chk_confidence_score
+        CHECK (
+            confidence_score IS NULL
+            OR confidence_score BETWEEN 0 AND 1
+        )
+) ENGINE=InnoDB
+  DEFAULT CHARSET=utf8mb4;
+
+
+-- ============================================
+-- 3. recommendation
+-- 个性化推荐结果表
+-- ============================================
+
+CREATE TABLE IF NOT EXISTS recommendation (
+    recommendation_id BIGINT UNSIGNED
+        AUTO_INCREMENT PRIMARY KEY,
+
+    -- 推荐给哪个用户
+    user_id VARCHAR(32) NOT NULL,
+
+    -- 推荐哪家商家
+    business_id VARCHAR(32) NOT NULL,
+
+    -- 推荐分数：0 到 1
+    recommendation_score FLOAT NOT NULL,
+
+    -- 推荐算法名称
+    algorithm VARCHAR(100) NOT NULL,
+
+    -- 在用户推荐列表中的排名
+    rank_position INT NOT NULL,
+
+    -- 推荐生成时间
+    created_at DATETIME
+        DEFAULT CURRENT_TIMESTAMP,
+
+    -- 防止同一算法重复推荐同一家商家
+    UNIQUE KEY uq_user_business_algorithm (
+        user_id,
+        business_id,
+        algorithm
+    ),
+
+    -- 查询用户的推荐列表
+    INDEX idx_recommendation_user_rank (
+        user_id,
+        algorithm,
+        rank_position
+    ),
+
+    -- 按商家查询推荐记录
+    INDEX idx_recommendation_business (
+        business_id
+    ),
+
+    -- 关联 user 表
+    CONSTRAINT fk_recommendation_user
+        FOREIGN KEY (user_id)
+        REFERENCES `user`(user_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+
+    -- 关联 business 表
+    CONSTRAINT fk_recommendation_business
+        FOREIGN KEY (business_id)
+        REFERENCES business(business_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+
+    CONSTRAINT chk_recommendation_score
+        CHECK (
+            recommendation_score BETWEEN 0 AND 1
+        ),
+
+    CONSTRAINT chk_rank_position
+        CHECK (
+            rank_position >= 1
+        )
+) ENGINE=InnoDB
+  DEFAULT CHARSET=utf8mb4;
+
