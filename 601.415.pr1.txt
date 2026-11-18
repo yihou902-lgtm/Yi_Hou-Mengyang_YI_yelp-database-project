@@ -1,4 +1,14 @@
-Personalized Recommendation Questions
+FINAL PROJECT PHASE I
+
+1. Team Members
+
+Yi Hou and Mengyang Yi
+
+2. Target Domain
+
+This project develops a personalized business recommendation system using the Yelp Academic Dataset. The system uses a relational database containing users, businesses, reviews, business categories, and user friendship relationships. It analyzes a user's historical ratings to identify users with similar preferences and recommends businesses that the user has not previously reviewed. The system can also restrict recommendations by city or business category.
+
+3. Personalized Recommendation Questions
 
 1. What businesses has a selected user previously reviewed, and what ratings did the user assign to them?
 
