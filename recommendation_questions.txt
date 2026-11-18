@@ -1,0 +1,17 @@
+Personalized Recommendation Questions
+
+1. What businesses has a selected user previously reviewed, and what ratings did the user assign to them?
+
+2. Which users have the most similar rating patterns to a selected user based on businesses they have both reviewed?
+
+3. How many businesses have each similar user and the selected user both reviewed?
+
+4. Which businesses have been highly rated by users most similar to the selected user but have not yet been reviewed by the selected user?
+
+5. What predicted rating should be assigned to each unreviewed candidate business for a selected user using collaborative filtering?
+
+6. What are the top 10 businesses that should be recommended to a selected user, excluding businesses the user has already reviewed?
+
+7. For each recommended business, which similar users and historical ratings contributed most to its recommendation score?
+
+8. How does the Top 10 recommendation list change when recommendations are restricted to a selected city or business category?
