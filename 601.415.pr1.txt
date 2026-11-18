@@ -6,7 +6,7 @@ Yi Hou and Mengyang Yi
 
 2. Target Domain
 
-This project develops a personalized business recommendation system using the Yelp Academic Dataset. The system uses a relational database containing users, businesses, reviews, business categories, and user friendship relationships. It analyzes a user's historical ratings to identify users with similar preferences and recommends businesses that the user has not previously reviewed. The system can also restrict recommendations by city or business category.
+This project develops a Yelp-based database system that integrates personalized business recommendations and business intelligence analysis using the Yelp Academic Dataset. The system aims to help users discover suitable businesses while providing insights into business performance, customer satisfaction, and market trends.
 
 3. Personalized Recommendation Questions
 
@@ -25,3 +25,19 @@ This project develops a personalized business recommendation system using the Ye
 7. For each recommended business, which similar users and historical ratings contributed most to its recommendation score?
 
 8. How does the Top 10 recommendation list change when recommendations are restricted to a selected city or business category?
+
+9. Which businesses rank among the top 10% in their city and category based on average ratings and review counts?
+
+10. Which city–category combinations have high review activity but below-average customer ratings?
+
+11. Which businesses have the highest proportions of negative reviews compared with other businesses in the same category?
+
+12. Which businesses show a declining trend in average customer ratings over time?
+
+13. How do business ratings and review volumes vary across different cities, categories, and years?
+
+14. How can average ratings, review counts, and rating consistency be combined to calculate a business quality score?
+
+15. Which businesses have high customer ratings but relatively low review activity compared with competitors in the same city and category?
+
+
