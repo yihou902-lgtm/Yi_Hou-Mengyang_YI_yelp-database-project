@@ -90,3 +90,6 @@ except Exception:
 finally:
     cursor.close()
     conn.close()
+
+
+
