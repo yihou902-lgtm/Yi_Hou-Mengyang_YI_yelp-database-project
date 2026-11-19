@@ -40,43 +40,83 @@ This project develops a Yelp-based database system that integrates personalized 
 
 15. Which businesses have high customer ratings but relatively low review activity compared with competitors in the same city and category?
 
+
 ## 4. Relational Data Model and Preliminary SQL Implementation
+
 ### 4.1 Database Design Overview
+
 Our project, Yelp Business Intelligence and Personalized Recommendation System, uses MySQL 8.0 to implement a relational database based on the Yelp Open Dataset.
 
 The database is designed to support two primary functions:
-1. Business Intelligence: Analyzing business performance, customer satisfaction, rating trends, market opportunities, and business quality across different locations and categories.
-2. Personalized Recommendation: Analyzing user preferences, review histories, social relationships, and business characteristics to generate personalized recommendations.
-The relational schema consists of eight tables: business, user, review, business_category, user_friend, checkin, review_sentiment, and recommendation.
+
+1. **Business Intelligence:** Analyzing business performance, customer satisfaction, rating trends, market opportunities, and business quality across different locations and categories.
+2. **Personalized Recommendation:** Analyzing user preferences, review histories, social relationships, and business characteristics to generate personalized recommendations.
+
+The relational schema consists of eight tables: `business`, `user`, `review`, `business_category`, `user_friend`, `checkin`, `review_sentiment`, and `recommendation`.
 
 The database separates core Yelp records, multi-valued relationships, and derived analytical results to support efficient querying and data integrity.
-### 4.2 Relational Schema
-The eight relational tables are described below.
 
-<img width="1506" height="1066" alt="image" src="https://github.com/user-attachments/assets/e977e4c0-662d-4f7e-ae5b-dee233c2cbcc" />
+### 4.2 Relational Schema
+
+The database consists of eight relational tables, each serving a specific purpose.
+
+| Table | Description | Primary Key |
+|---|---|---|
+| `business` | Stores business information, locations, ratings, categories, and operating details. | `business_id` |
+| `user` | Stores user profiles, review statistics, friendship information, and user activity. | `user_id` |
+| `review` | Stores customer reviews, ratings, review text, and timestamps. | `review_id` |
+| `business_category` | Represents the relationship between businesses and their categories. | (`business_id`, `category`) |
+| `user_friend` | Represents friendship relationships between users. | (`user_id`, `friend_id`) |
+| `checkin` | Stores check-in timestamps associated with businesses. | `business_id` |
+| `review_sentiment` | Stores sentiment analysis results derived from customer reviews. | `review_id` |
+| `recommendation` | Stores personalized recommendation results and ranking information. | `recommendation_id` |
+
+The schema supports analytical queries involving multiple entities while maintaining structured relationships between the original Yelp data and derived results.
 
 ### 4.3 Primary Keys and Foreign Keys
-Primary keys uniquely identify records, while foreign keys establish relationships between tables and maintain referential integrity.
 
-<img width="1482" height="790" alt="image" src="https://github.com/user-attachments/assets/0a7d8d72-7e43-4cf6-bc7f-ed01d62e85e7" />
+Each table has a primary key to uniquely identify its records. The `business_category` and `user_friend` tables use composite primary keys to represent relationships between entities.
+
+Foreign keys connect related tables, including users, businesses, reviews, categories, friendships, sentiment analysis results, and recommendations. These constraints ensure referential integrity across the database.
+
+The main foreign key relationships are summarized below.
+
+| Table | Foreign Key | Referenced Table |
+|---|---|---|
+| `review` | `user_id` | `user(user_id)` |
+| `review` | `business_id` | `business(business_id)` |
+| `business_category` | `business_id` | `business(business_id)` |
+| `user_friend` | `user_id` | `user(user_id)` |
+| `user_friend` | `friend_id` | `user(user_id)` |
+| `checkin` | `business_id` | `business(business_id)` |
+| `review_sentiment` | `review_id` | `review(review_id)` |
+| `recommendation` | `user_id` | `user(user_id)` |
+| `recommendation` | `business_id` | `business(business_id)` |
 
 ### 4.4 Relationship Design
+
 The database establishes the following relationships:
-1. User–Review (1:N): One user can write multiple reviews, but each review belongs to one user.
-2. Business–Review (1:N): One business can receive multiple reviews, but each review refers to one business.
-3. Business–Category (1:N): One business can be associated with multiple category records.
-4. User–Friend (M:N): Users can have multiple friends, represented through the user_friend relationship table.
-5. Business–Checkin (1:0..1): Each business can have at most one check-in record.
-6. Review–Sentiment (1:0..1): Each review can have at most one associated sentiment analysis record.
-7. User–Recommendation (1:N): One user can receive multiple recommendations.
-8. Business–Recommendation (1:N): One business can appear in recommendations for multiple users.
+
+1. **User–Review (1:N):** One user can write multiple reviews, but each review belongs to one user.
+2. **Business–Review (1:N):** One business can receive multiple reviews, but each review refers to one business.
+3. **Business–Category (1:N):** One business can be associated with multiple category records.
+4. **User–Friend (M:N):** Users can have multiple friends, represented through the `user_friend` relationship table.
+5. **Business–Checkin (1:0..1):** Each business can have at most one check-in record.
+6. **Review–Sentiment (1:0..1):** Each review can have at most one associated sentiment analysis record.
+7. **User–Recommendation (1:N):** One user can receive multiple recommendations.
+8. **Business–Recommendation (1:N):** One business can appear in recommendations for multiple users.
+
 These relationships allow the system to combine user behavior, business characteristics, review information, social connections, and analytical results.
 
 ### 4.5 Data Integrity Constraints
 
-The database ensures data integrity through primary keys, foreign keys, NOT NULL, CHECK, and UNIQUE constraints.
+The database ensures data integrity through primary keys, foreign keys, `NOT NULL`, `CHECK`, and `UNIQUE` constraints.
 
-Primary keys uniquely identify records, while foreign keys maintain relationships between tables. CHECK constraints validate review ratings (1–5), sentiment scores (−1 to 1), and recommendation scores (0–1). UNIQUE constraints prevent duplicate recommendations, and cascading operations maintain consistency when related records are updated or deleted.
+Primary keys uniquely identify records, while foreign keys maintain relationships between tables. Composite primary keys prevent duplicate category and friendship associations.
+
+`CHECK` constraints validate review ratings (1–5), sentiment scores (−1 to 1), and recommendation scores (0–1). A `UNIQUE` constraint prevents duplicate recommendations for the same user, business, and algorithm.
+
+Cascading operations maintain consistency for relationships where they are defined.
 
 ### 4.6 Indexing Strategy
 
@@ -86,22 +126,344 @@ These indexes improve the efficiency of joins, filtering, and analytical queries
 
 ### 4.7 Preliminary SQL Implementation
 
-The database is implemented in MySQL 8.0 using SQL DDL statements. The following CREATE TABLE statements define the attributes, data types, primary keys, foreign keys, and constraints for all eight tables.
+The database is implemented in MySQL 8.0 using SQL Data Definition Language (DDL). The table definitions specify attributes, data types, primary keys, foreign keys, and integrity constraints.
+
+The complete SQL schema is provided in Section 4.8.
 
 ### 4.8 SQL DDL — Complete Table Definitions
 
+The following SQL statements define the eight tables used in our system.
+
+The tables are created in an order that satisfies foreign key dependencies.
 
 ```sql
 CREATE TABLE business (
     business_id VARCHAR(32) NOT NULL,
-    ...
-);
+    name VARCHAR(255) NOT NULL,
+    address VARCHAR(500),
+    city VARCHAR(120),
+    state VARCHAR(20),
+    postal_code VARCHAR(20),
+    latitude DECIMAL(10,7),
+    longitude DECIMAL(10,7),
+    stars DECIMAL(2,1),
+    review_count INT UNSIGNED DEFAULT 0,
+    is_open TINYINT(1),
+    attributes JSON,
+    categories TEXT,
+    hours JSON,
+
+    PRIMARY KEY (business_id),
+
+    KEY idx_business_city_state (city, state),
+    KEY idx_business_stars (stars)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+```
+
+```sql
+CREATE TABLE `user` (
+    user_id VARCHAR(32) NOT NULL,
+    name VARCHAR(255),
+    review_count INT UNSIGNED DEFAULT 0,
+    yelping_since DATETIME,
+    useful INT UNSIGNED DEFAULT 0,
+    funny INT UNSIGNED DEFAULT 0,
+    cool INT UNSIGNED DEFAULT 0,
+    elite TEXT,
+    friends LONGTEXT,
+    fans INT UNSIGNED DEFAULT 0,
+    average_stars DECIMAL(3,2),
+
+    compliment_hot INT UNSIGNED DEFAULT 0,
+    compliment_more INT UNSIGNED DEFAULT 0,
+    compliment_profile INT UNSIGNED DEFAULT 0,
+    compliment_cute INT UNSIGNED DEFAULT 0,
+    compliment_list INT UNSIGNED DEFAULT 0,
+    compliment_note INT UNSIGNED DEFAULT 0,
+    compliment_plain INT UNSIGNED DEFAULT 0,
+    compliment_cool INT UNSIGNED DEFAULT 0,
+    compliment_funny INT UNSIGNED DEFAULT 0,
+    compliment_writer INT UNSIGNED DEFAULT 0,
+    compliment_photos INT UNSIGNED DEFAULT 0,
+
+    PRIMARY KEY (user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+```
+
+```sql
+CREATE TABLE review (
+    review_id VARCHAR(32) NOT NULL,
+    user_id VARCHAR(32) NOT NULL,
+    business_id VARCHAR(32) NOT NULL,
+    stars TINYINT UNSIGNED NOT NULL,
+    useful INT,
+    funny INT,
+    cool INT,
+    text LONGTEXT,
+    date DATETIME,
+
+    PRIMARY KEY (review_id),
+
+    KEY idx_review_user (user_id),
+    KEY idx_review_business_date (business_id, date),
+
+    CONSTRAINT fk_review_business
+        FOREIGN KEY (business_id)
+        REFERENCES business(business_id),
+
+    CONSTRAINT fk_review_user
+        FOREIGN KEY (user_id)
+        REFERENCES `user`(user_id),
+
+    CONSTRAINT chk_review_stars
+        CHECK (stars BETWEEN 1 AND 5)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+```
+
+```sql
+CREATE TABLE business_category (
+    business_id VARCHAR(32) NOT NULL,
+    category VARCHAR(255) NOT NULL,
+
+    PRIMARY KEY (business_id, category),
+
+    KEY idx_category (category),
+
+    CONSTRAINT fk_category_csv_staging_business
+        FOREIGN KEY (business_id)
+        REFERENCES business(business_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+```
+
+```sql
+CREATE TABLE user_friend (
+    user_id VARCHAR(32) NOT NULL,
+    friend_id VARCHAR(32) NOT NULL,
+
+    PRIMARY KEY (user_id, friend_id),
+
+    KEY idx_friend_id (friend_id),
+
+    CONSTRAINT fk_user_friend_staging_user
+        FOREIGN KEY (user_id)
+        REFERENCES `user`(user_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+
+    CONSTRAINT fk_user_friend_staging_friend
+        FOREIGN KEY (friend_id)
+        REFERENCES `user`(user_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+```
+
+```sql
+CREATE TABLE checkin (
+    business_id VARCHAR(32) NOT NULL,
+    checkin_dates LONGTEXT,
+
+    PRIMARY KEY (business_id),
+
+    CONSTRAINT fk_checkin_business
+        FOREIGN KEY (business_id)
+        REFERENCES business(business_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+```
+
+```sql
+CREATE TABLE review_sentiment (
+    review_id VARCHAR(32) NOT NULL,
+    sentiment_label VARCHAR(20) NOT NULL,
+    sentiment_score FLOAT NOT NULL,
+    confidence_score FLOAT,
+    model_name VARCHAR(100) NOT NULL,
+    analyzed_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (review_id),
+
+    KEY idx_sentiment_label (sentiment_label),
+
+    CONSTRAINT fk_sentiment_review
+        FOREIGN KEY (review_id)
+        REFERENCES review(review_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+
+    CONSTRAINT chk_confidence_score
+        CHECK (
+            confidence_score IS NULL
+            OR confidence_score BETWEEN 0 AND 1
+        ),
+
+    CONSTRAINT chk_sentiment_label
+        CHECK (
+            sentiment_label IN (
+                'Positive',
+                'Neutral',
+                'Negative'
+            )
+        ),
+
+    CONSTRAINT chk_sentiment_score
+        CHECK (sentiment_score BETWEEN -1 AND 1)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+```
+
+```sql
+CREATE TABLE recommendation (
+    recommendation_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    user_id VARCHAR(32) NOT NULL,
+    business_id VARCHAR(32) NOT NULL,
+    recommendation_score FLOAT NOT NULL,
+    algorithm VARCHAR(100) NOT NULL,
+    rank_position INT NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (recommendation_id),
+
+    UNIQUE KEY uq_user_business_algorithm
+        (user_id, business_id, algorithm),
+
+    KEY idx_recommendation_user_rank
+        (user_id, algorithm, rank_position),
+
+    KEY idx_recommendation_business (business_id),
+
+    CONSTRAINT fk_recommendation_business
+        FOREIGN KEY (business_id)
+        REFERENCES business(business_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+
+    CONSTRAINT fk_recommendation_user
+        FOREIGN KEY (user_id)
+        REFERENCES `user`(user_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+
+    CONSTRAINT chk_rank_position
+        CHECK (rank_position >= 1),
+
+    CONSTRAINT chk_recommendation_score
+        CHECK (recommendation_score BETWEEN 0 AND 1)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 ```
 
 ### 4.9 Entity–Relationship Diagram
 
-<img width="1580" height="1042" alt="image" src="https://github.com/user-attachments/assets/f4ade44b-aac2-4cc8-bcb4-a22d5ab9a546" />
+The following Entity–Relationship Diagram illustrates the complete relational database structure, including all eight tables, their attributes, primary keys, foreign keys, and relationships.
 
+The diagram uses crow's foot notation to represent relationship cardinalities.
+
+```mermaid
+erDiagram
+
+    USER {
+        varchar(32) user_id PK
+        varchar(255) name
+        int review_count
+        datetime yelping_since
+        int useful
+        int funny
+        int cool
+        text elite
+        longtext friends
+        int fans
+        decimal(3_2) average_stars
+        int compliment_hot
+        int compliment_more
+        int compliment_profile
+        int compliment_cute
+        int compliment_list
+        int compliment_note
+        int compliment_plain
+        int compliment_cool
+        int compliment_funny
+        int compliment_writer
+        int compliment_photos
+    }
+
+    BUSINESS {
+        varchar(32) business_id PK
+        varchar(255) name
+        varchar(500) address
+        varchar(120) city
+        varchar(20) state
+        varchar(20) postal_code
+        decimal(10_7) latitude
+        decimal(10_7) longitude
+        decimal(2_1) stars
+        int review_count
+        tinyint is_open
+        json attributes
+        text categories
+        json hours
+    }
+
+    REVIEW {
+        varchar(32) review_id PK
+        varchar(32) user_id FK
+        varchar(32) business_id FK
+        tinyint stars
+        int useful
+        int funny
+        int cool
+        longtext text
+        datetime date
+    }
+
+    BUSINESS_CATEGORY {
+        varchar(32) business_id PK,FK
+        varchar(255) category PK
+    }
+
+    USER_FRIEND {
+        varchar(32) user_id PK,FK
+        varchar(32) friend_id PK,FK
+    }
+
+    CHECKIN {
+        varchar(32) business_id PK,FK
+        longtext checkin_dates
+    }
+
+    REVIEW_SENTIMENT {
+        varchar(32) review_id PK,FK
+        varchar(20) sentiment_label
+        float sentiment_score
+        float confidence_score
+        varchar(100) model_name
+        datetime analyzed_at
+    }
+
+    RECOMMENDATION {
+        bigint recommendation_id PK
+        varchar(32) user_id FK
+        varchar(32) business_id FK
+        float recommendation_score
+        varchar(100) algorithm
+        int rank_position
+        datetime created_at
+    }
+
+    USER ||--o{ REVIEW : writes
+    BUSINESS ||--o{ REVIEW : receives
+
+    BUSINESS ||--o{ BUSINESS_CATEGORY : has
+
+    USER ||--o{ USER_FRIEND : source
+    USER ||--o{ USER_FRIEND : friend
+
+    BUSINESS ||--o| CHECKIN : has
+
+    REVIEW ||--o| REVIEW_SENTIMENT : analyzed_as
+
+    USER ||--o{ RECOMMENDATION : receives
+    BUSINESS ||--o{ RECOMMENDATION : appears_in
+```
 
 ## (5) Representative SQL Queries
 
