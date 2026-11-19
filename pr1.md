@@ -177,4 +177,36 @@ The interface will retrieve data from the MySQL database and display the results
 
 The final system will demonstrate how relational database queries can support personalized recommendations and business decision-making.
 
+## (8) Specializations
 
+### Minor Specialization: Advanced SQL and Business Intelligence Analytics
+
+Our minor specialization focuses on applying advanced SQL techniques to business intelligence analysis using the Yelp Open Dataset.
+
+**Technical Approach**
+
+We plan to use MySQL 8.0 to implement complex analytical queries involving multiple tables, including `business`, `review`, `business_category`, and `review_sentiment`.
+
+The main techniques include:
+
+- **Common Table Expressions (CTEs):** Organize complex queries and intermediate analytical results.
+- **Window Functions:** Use `RANK()`, `PERCENT_RANK()`, and `LAG()` to evaluate business rankings and rating trends.
+- **Advanced Aggregation:** Apply `GROUP BY`, `HAVING`, and `ROLLUP` to analyze business performance across cities, categories, and years.
+- **Conditional Aggregation:** Calculate negative-review ratios and other customer satisfaction indicators.
+- **Composite Scoring:** Combine average ratings, review volume, and rating consistency to evaluate business quality.
+
+**Implementation Plan**
+
+We will develop SQL queries to address five main analytical tasks:
+
+1. **Business Performance Ranking:** Identify top-performing businesses within each city and category.
+2. **Market Opportunity Analysis:** Discover underserved markets and highly rated but underrecognized businesses.
+3. **Customer Satisfaction Analysis:** Identify businesses with high negative-review ratios or declining ratings over time.
+4. **Multidimensional Business Analysis:** Compare review volumes and average ratings across cities, categories, and years.
+5. **Business Quality Scoring:** Evaluate businesses using a composite score based on ratings, review volume, and consistency.
+
+We will also evaluate query performance on the large Yelp dataset and apply indexing or query optimization where necessary.
+
+**Expected Outcome**
+
+This specialization will produce a collection of advanced SQL queries that provide meaningful business insights and demonstrate the analytical capabilities of relational database systems.
