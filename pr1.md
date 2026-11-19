@@ -64,6 +64,7 @@ recommendation: Stores personalized recommendation results, including recommenda
 
 The database uses primary keys to uniquely identify records and foreign keys to maintain referential integrity between related tables.
 
+<img width="1402" height="604" alt="image" src="https://github.com/user-attachments/assets/47166668-0102-45ec-a306-fbba4690eab3" />
 
 
 
