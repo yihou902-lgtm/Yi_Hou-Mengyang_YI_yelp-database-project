@@ -89,7 +89,7 @@ These indexes improve the efficiency of joins, filtering, and analytical queries
 The database is implemented in MySQL 8.0 using SQL DDL statements. The following CREATE TABLE statements define the attributes, data types, primary keys, foreign keys, and constraints for all eight tables.
 
 4.8 SQL DDL — Complete Table Definitions
-## SQL DDL — Eight Tables
+
 
 ```sql
 CREATE TABLE business (
