@@ -1,4 +1,119 @@
 
+Final Score
+=
+α
+⋅
+Predicted Preference
++
+(
+1
+−
+α
+)
+⋅
+Business Quality
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Q
+(
+b
+)
+=
+0.6
+R
+(
+b
+)
++
+0.2
+V
+(
+b
+)
++
+0.2
+C
+(
+b
+)
+R
+(
+b
+)
+V
+(
+b
+)
+C
+(
+b
+)
+
+
+
 
 
 
@@ -665,4 +780,3 @@ This specialization will produce a collection of advanced SQL queries that provi
 
 
 
-⋮⋮⋮⋮
