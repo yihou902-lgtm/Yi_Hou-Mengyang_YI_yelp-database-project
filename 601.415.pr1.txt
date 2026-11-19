@@ -40,4 +40,33 @@ This project develops a Yelp-based database system that integrates personalized 
 
 15. Which businesses have high customer ratings but relatively low review activity compared with competitors in the same city and category?
 
+(4) Relational Data Model and Preliminary SQL Implementation
 
+Our project, Yelp Business Intelligence and Personalized Recommendation System, uses MySQL 8.0 to implement a relational database based on the Yelp Open Dataset.
+
+The database is designed to support two major functions: personalized business recommendations and business intelligence analysis. It integrates business information, user profiles, customer reviews, business categories, sentiment analysis results, and personalized recommendations.
+
+The relational database consists of six main tables:
+
+business: Stores business identifiers, names, addresses, geographical information, ratings, review counts, operating status, attributes, categories, and business hours.
+
+user: Stores user profiles, review statistics, account history, social connections, and compliment counts.
+
+review: Stores individual reviews, including the reviewing user, associated business, star rating, review text, voting statistics, and review date.
+
+business_category: Represents the many-to-many relationship between businesses and their categories.
+
+review_sentiment: Stores sentiment classification results, sentiment scores, confidence scores, model information, and analysis timestamps for reviews.
+
+recommendation: Stores personalized recommendation results, including recommendation scores, algorithms, ranking positions, and generation timestamps.
+
+4.2 Primary Keys and Foreign Keys
+
+The database uses primary keys to uniquely identify records and foreign keys to maintain referential integrity between related tables.
+
+
+
+
+The business_category table uses a composite primary key to prevent duplicate category assignments for the same business.
+
+The recommendation table uses an auto-incrementing primary key and a unique constraint on (user_id, business_id, algorithm) to prevent duplicate recommendations for the same user, business, and algorithm.
