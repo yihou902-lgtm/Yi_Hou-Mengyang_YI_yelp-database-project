@@ -1,17 +1,15 @@
-CREATE DATABASE yelp_project;
-USE yelp_project;
-
+-- Yelp Business Intelligence and Personalized Recommendation System
+-- Schema aligned with pr1.md (MySQL 8.0+)
 
 CREATE DATABASE IF NOT EXISTS yelp_project
-CHARACTER SET utf8mb4
-COLLATE utf8mb4_unicode_ci;
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_unicode_ci;
 
 USE yelp_project;
 
--- 1. BUSINESS：14 个原始字段
 CREATE TABLE business (
-    business_id VARCHAR(32) PRIMARY KEY,
-    name VARCHAR(255),
+    business_id VARCHAR(32) NOT NULL,
+    name VARCHAR(255) NOT NULL,
     address VARCHAR(500),
     city VARCHAR(120),
     state VARCHAR(20),
@@ -19,240 +17,141 @@ CREATE TABLE business (
     latitude DECIMAL(10,7),
     longitude DECIMAL(10,7),
     stars DECIMAL(2,1),
-    review_count INT,
-    is_open TINYINT,
+    review_count INT UNSIGNED DEFAULT 0,
+    is_open TINYINT(1),
     attributes JSON,
     categories TEXT,
     hours JSON,
 
-    INDEX idx_business_city_state (city, state),
-    INDEX idx_business_stars (stars)
+    PRIMARY KEY (business_id),
+    KEY idx_business_city_state (city, state),
+    KEY idx_business_stars (stars)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- 2. USER：22 个原始字段
 CREATE TABLE `user` (
-    user_id VARCHAR(32) PRIMARY KEY,
+    user_id VARCHAR(32) NOT NULL,
     name VARCHAR(255),
-    review_count INT,
+    review_count INT UNSIGNED DEFAULT 0,
     yelping_since DATETIME,
-    useful BIGINT,
-    funny BIGINT,
-    cool BIGINT,
+    useful INT UNSIGNED DEFAULT 0,
+    funny INT UNSIGNED DEFAULT 0,
+    cool INT UNSIGNED DEFAULT 0,
     elite TEXT,
     friends LONGTEXT,
-    fans INT,
+    fans INT UNSIGNED DEFAULT 0,
     average_stars DECIMAL(3,2),
+    compliment_hot INT UNSIGNED DEFAULT 0,
+    compliment_more INT UNSIGNED DEFAULT 0,
+    compliment_profile INT UNSIGNED DEFAULT 0,
+    compliment_cute INT UNSIGNED DEFAULT 0,
+    compliment_list INT UNSIGNED DEFAULT 0,
+    compliment_note INT UNSIGNED DEFAULT 0,
+    compliment_plain INT UNSIGNED DEFAULT 0,
+    compliment_cool INT UNSIGNED DEFAULT 0,
+    compliment_funny INT UNSIGNED DEFAULT 0,
+    compliment_writer INT UNSIGNED DEFAULT 0,
+    compliment_photos INT UNSIGNED DEFAULT 0,
 
-    compliment_hot INT,
-    compliment_more INT,
-    compliment_profile INT,
-    compliment_cute INT,
-    compliment_list INT,
-    compliment_note INT,
-    compliment_plain INT,
-    compliment_cool INT,
-    compliment_funny INT,
-    compliment_writer INT,
-    compliment_photos INT
+    PRIMARY KEY (user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- 3. REVIEW：9 个原始字段
 CREATE TABLE review (
-    review_id VARCHAR(32) PRIMARY KEY,
-    user_id VARCHAR(32),
-    business_id VARCHAR(32),
-    stars TINYINT,
-    useful BIGINT,
-    funny BIGINT,
-    cool BIGINT,
+    review_id VARCHAR(32) NOT NULL,
+    user_id VARCHAR(32) NOT NULL,
+    business_id VARCHAR(32) NOT NULL,
+    stars TINYINT UNSIGNED NOT NULL,
+    useful INT,
+    funny INT,
+    cool INT,
     text LONGTEXT,
     `date` DATETIME,
 
-    INDEX idx_review_user (user_id),
-    INDEX idx_review_business (business_id),
-    INDEX idx_review_date (`date`)
+    PRIMARY KEY (review_id),
+    KEY idx_review_user (user_id),
+    KEY idx_review_business_date (business_id, `date`),
+
+    CONSTRAINT fk_review_business
+        FOREIGN KEY (business_id)
+        REFERENCES business(business_id),
+    CONSTRAINT fk_review_user
+        FOREIGN KEY (user_id)
+        REFERENCES `user`(user_id),
+    CONSTRAINT chk_review_stars
+        CHECK (stars BETWEEN 1 AND 5)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- 4. TIP：5 个原始字段 + 1 个自增主键
-CREATE TABLE tip (
-    tip_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    user_id VARCHAR(32),
-    business_id VARCHAR(32),
-    text LONGTEXT,
-    `date` DATETIME,
-    compliment_count INT,
-
-    INDEX idx_tip_user (user_id),
-    INDEX idx_tip_business (business_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
--- 5. CHECKIN：2 个原始字段
-CREATE TABLE checkin (
-    business_id VARCHAR(32) PRIMARY KEY,
-    `date` LONGTEXT
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
-
-
-
-
-USE yelp_project;
-
--- ============================================
--- 1. business_category
--- 商家类别表
--- ============================================
-
-CREATE TABLE IF NOT EXISTS business_category (
+CREATE TABLE business_category (
     business_id VARCHAR(32) NOT NULL,
     category VARCHAR(255) NOT NULL,
 
-    -- 组合主键：防止同一商家重复出现同一类别
     PRIMARY KEY (business_id, category),
+    KEY idx_category (category),
 
-    -- 按类别搜索商家
-    INDEX idx_category (category),
-
-    -- 关联 business 表
     CONSTRAINT fk_category_business
         FOREIGN KEY (business_id)
         REFERENCES business(business_id)
         ON DELETE CASCADE
         ON UPDATE CASCADE
-) ENGINE=InnoDB
-  DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-
--- ============================================
--- 2. review_sentiment
--- 评论情感分析结果表
--- ============================================
-
-CREATE TABLE IF NOT EXISTS review_sentiment (
-    review_id VARCHAR(32) NOT NULL,
-
-    -- Positive / Neutral / Negative
-    sentiment_label VARCHAR(20) NOT NULL,
-
-    -- 情感极性分数：-1 到 1
-    sentiment_score FLOAT NOT NULL,
-
-    -- 分类模型的置信度：0 到 1
-    -- 如果模型不提供置信度，可以为空
-    confidence_score FLOAT DEFAULT NULL,
-
-    -- NLP 模型名称
-    model_name VARCHAR(100) NOT NULL,
-
-    -- 分析时间
-    analyzed_at DATETIME
-        DEFAULT CURRENT_TIMESTAMP,
-
-    PRIMARY KEY (review_id),
-
-    -- 按情感类别查询
-    INDEX idx_sentiment_label (sentiment_label),
-
-    -- 关联 review 表
-    CONSTRAINT fk_sentiment_review
-        FOREIGN KEY (review_id)
-        REFERENCES review(review_id)
-        ON DELETE CASCADE
-        ON UPDATE CASCADE,
-
-    CONSTRAINT chk_sentiment_label
-        CHECK (
-            sentiment_label IN (
-                'Positive',
-                'Neutral',
-                'Negative'
-            )
-        ),
-
-    CONSTRAINT chk_sentiment_score
-        CHECK (
-            sentiment_score BETWEEN -1 AND 1
-        ),
-
-    CONSTRAINT chk_confidence_score
-        CHECK (
-            confidence_score IS NULL
-            OR confidence_score BETWEEN 0 AND 1
-        )
-) ENGINE=InnoDB
-  DEFAULT CHARSET=utf8mb4;
-
-
--- ============================================
--- 3. recommendation
--- 个性化推荐结果表
--- ============================================
-
-CREATE TABLE IF NOT EXISTS recommendation (
-    recommendation_id BIGINT UNSIGNED
-        AUTO_INCREMENT PRIMARY KEY,
-
-    -- 推荐给哪个用户
+CREATE TABLE user_friend (
     user_id VARCHAR(32) NOT NULL,
+    friend_id VARCHAR(32) NOT NULL,
 
-    -- 推荐哪家商家
-    business_id VARCHAR(32) NOT NULL,
+    PRIMARY KEY (user_id, friend_id),
+    KEY idx_friend_id (friend_id),
 
-    -- 推荐分数：0 到 1
-    recommendation_score FLOAT NOT NULL,
-
-    -- 推荐算法名称
-    algorithm VARCHAR(100) NOT NULL,
-
-    -- 在用户推荐列表中的排名
-    rank_position INT NOT NULL,
-
-    -- 推荐生成时间
-    created_at DATETIME
-        DEFAULT CURRENT_TIMESTAMP,
-
-    -- 防止同一算法重复推荐同一家商家
-    UNIQUE KEY uq_user_business_algorithm (
-        user_id,
-        business_id,
-        algorithm
-    ),
-
-    -- 查询用户的推荐列表
-    INDEX idx_recommendation_user_rank (
-        user_id,
-        algorithm,
-        rank_position
-    ),
-
-    -- 按商家查询推荐记录
-    INDEX idx_recommendation_business (
-        business_id
-    ),
-
-    -- 关联 user 表
-    CONSTRAINT fk_recommendation_user
+    CONSTRAINT fk_user_friend_user
         FOREIGN KEY (user_id)
         REFERENCES `user`(user_id)
         ON DELETE CASCADE
         ON UPDATE CASCADE,
+    CONSTRAINT fk_user_friend_friend
+        FOREIGN KEY (friend_id)
+        REFERENCES `user`(user_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-    -- 关联 business 表
+CREATE TABLE checkin (
+    business_id VARCHAR(32) NOT NULL,
+    checkin_dates LONGTEXT,
+
+    PRIMARY KEY (business_id),
+
+    CONSTRAINT fk_checkin_business
+        FOREIGN KEY (business_id)
+        REFERENCES business(business_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE recommendation (
+    recommendation_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    user_id VARCHAR(32) NOT NULL,
+    business_id VARCHAR(32) NOT NULL,
+    recommendation_score FLOAT NOT NULL,
+    algorithm VARCHAR(100) NOT NULL,
+    rank_position INT NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (recommendation_id),
+    UNIQUE KEY uq_user_business_algorithm
+        (user_id, business_id, algorithm),
+    KEY idx_recommendation_user_rank
+        (user_id, algorithm, rank_position),
+    KEY idx_recommendation_business (business_id),
+
     CONSTRAINT fk_recommendation_business
         FOREIGN KEY (business_id)
         REFERENCES business(business_id)
         ON DELETE CASCADE
         ON UPDATE CASCADE,
-
-    CONSTRAINT chk_recommendation_score
-        CHECK (
-            recommendation_score BETWEEN 0 AND 1
-        ),
-
+    CONSTRAINT fk_recommendation_user
+        FOREIGN KEY (user_id)
+        REFERENCES `user`(user_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
     CONSTRAINT chk_rank_position
-        CHECK (
-            rank_position >= 1
-        )
-) ENGINE=InnoDB
-  DEFAULT CHARSET=utf8mb4;
-
+        CHECK (rank_position >= 1),
+    CONSTRAINT chk_recommendation_score
+        CHECK (recommendation_score BETWEEN 0 AND 1)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
