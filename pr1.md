@@ -1,14 +1,14 @@
-FINAL PROJECT PHASE I
+# FINAL PROJECT PHASE I
 
-1. Team Members
+## 1. Team Members
 
 Yi Hou and Mengyang Yi
 
-2. Target Domain
+## 2. Target Domain
  
 This project develops a Yelp-based database system that integrates personalized business recommendations and business intelligence analysis using the Yelp Academic Dataset. The system aims to help users discover suitable businesses while providing insights into business performance, customer satisfaction, and market trends.
 
-3. Personalized Recommendation Questions
+## 3. Personalized Recommendation Questions
 
 1. What businesses has a selected user previously reviewed, and what ratings did the user assign to them?
 
@@ -40,8 +40,8 @@ This project develops a Yelp-based database system that integrates personalized 
 
 15. Which businesses have high customer ratings but relatively low review activity compared with competitors in the same city and category?
 
-4. Relational Data Model and Preliminary SQL Implementation
-4.1 Database Design Overview
+##4. Relational Data Model and Preliminary SQL Implementation
+###4.1 Database Design Overview
 Our project, Yelp Business Intelligence and Personalized Recommendation System, uses MySQL 8.0 to implement a relational database based on the Yelp Open Dataset.
 
 The database is designed to support two primary functions:
@@ -50,17 +50,17 @@ The database is designed to support two primary functions:
 The relational schema consists of eight tables: business, user, review, business_category, user_friend, checkin, review_sentiment, and recommendation.
 
 The database separates core Yelp records, multi-valued relationships, and derived analytical results to support efficient querying and data integrity.
-4.2 Relational Schema
+### 4.2 Relational Schema
 The eight relational tables are described below.
 
 <img width="1506" height="1066" alt="image" src="https://github.com/user-attachments/assets/e977e4c0-662d-4f7e-ae5b-dee233c2cbcc" />
 
-4.3 Primary Keys and Foreign Keys
+### 4.3 Primary Keys and Foreign Keys
 Primary keys uniquely identify records, while foreign keys establish relationships between tables and maintain referential integrity.
 
 <img width="1482" height="790" alt="image" src="https://github.com/user-attachments/assets/0a7d8d72-7e43-4cf6-bc7f-ed01d62e85e7" />
 
-4.4 Relationship Design
+### 4.4 Relationship Design
 The database establishes the following relationships:
 1. User–Review (1:N): One user can write multiple reviews, but each review belongs to one user.
 2. Business–Review (1:N): One business can receive multiple reviews, but each review refers to one business.
@@ -72,23 +72,23 @@ The database establishes the following relationships:
 8. Business–Recommendation (1:N): One business can appear in recommendations for multiple users.
 These relationships allow the system to combine user behavior, business characteristics, review information, social connections, and analytical results.
 
-4.5 Data Integrity Constraints
+### 4.5 Data Integrity Constraints
 
 The database ensures data integrity through primary keys, foreign keys, NOT NULL, CHECK, and UNIQUE constraints.
 
 Primary keys uniquely identify records, while foreign keys maintain relationships between tables. CHECK constraints validate review ratings (1–5), sentiment scores (−1 to 1), and recommendation scores (0–1). UNIQUE constraints prevent duplicate recommendations, and cascading operations maintain consistency when related records are updated or deleted.
 
-4.6 Indexing Strategy
+### 4.6 Indexing Strategy
 
 Indexes are created on frequently queried attributes, including business locations, ratings, review dates, categories, user friendships, and recommendation rankings.
 
 These indexes improve the efficiency of joins, filtering, and analytical queries on large Yelp datasets.
 
-4.7 Preliminary SQL Implementation
+### 4.7 Preliminary SQL Implementation
 
 The database is implemented in MySQL 8.0 using SQL DDL statements. The following CREATE TABLE statements define the attributes, data types, primary keys, foreign keys, and constraints for all eight tables.
 
-4.8 SQL DDL — Complete Table Definitions
+### 4.8 SQL DDL — Complete Table Definitions
 
 
 ```sql
@@ -98,7 +98,7 @@ CREATE TABLE business (
 );
 ```
 
-4.9 Entity–Relationship Diagram
+### 4.9 Entity–Relationship Diagram
 
 <img width="1580" height="1042" alt="image" src="https://github.com/user-attachments/assets/f4ade44b-aac2-4cc8-bcb4-a22d5ab9a546" />
 
@@ -624,7 +624,7 @@ ORDER BY quality_score DESC;
 
 
 
-6.Data Loading Plan
+## 6.Data Loading Plan
 
 ### 6.1 Data Sources
 
