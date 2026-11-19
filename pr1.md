@@ -40,8 +40,8 @@ This project develops a Yelp-based database system that integrates personalized 
 
 15. Which businesses have high customer ratings but relatively low review activity compared with competitors in the same city and category?
 
-##4. Relational Data Model and Preliminary SQL Implementation
-###4.1 Database Design Overview
+## 4. Relational Data Model and Preliminary SQL Implementation
+### 4.1 Database Design Overview
 Our project, Yelp Business Intelligence and Personalized Recommendation System, uses MySQL 8.0 to implement a relational database based on the Yelp Open Dataset.
 
 The database is designed to support two primary functions:
