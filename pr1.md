@@ -5,7 +5,7 @@ FINAL PROJECT PHASE I
 Yi Hou and Mengyang Yi
 
 2. Target Domain
-
+ 
 This project develops a Yelp-based database system that integrates personalized business recommendations and business intelligence analysis using the Yelp Academic Dataset. The system aims to help users discover suitable businesses while providing insights into business performance, customer satisfaction, and market trends.
 
 3. Personalized Recommendation Questions
