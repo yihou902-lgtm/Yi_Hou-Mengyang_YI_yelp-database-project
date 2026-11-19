@@ -52,13 +52,13 @@ The database is designed to support two primary functions:
 1. **Business Intelligence:** Analyzing business performance, customer satisfaction, rating trends, market opportunities, and business quality across different locations and categories.
 2. **Personalized Recommendation:** Analyzing user preferences, review histories, social relationships, and business characteristics to generate personalized recommendations.
 
-The relational schema consists of eight tables: `business`, `user`, `review`, `business_category`, `user_friend`, `checkin`, `review_sentiment`, and `recommendation`.
+The relational schema consists of seven tables: `business`, `user`, `review`, `business_category`, `user_friend`, `checkin`, and `recommendation`.
 
 The database separates core Yelp records, multi-valued relationships, and derived analytical results to support efficient querying and data integrity.
 
 ### 4.2 Relational Schema
 
-The database consists of eight relational tables, each serving a specific purpose.
+The database consists of seven relational tables, each serving a specific purpose.
 
 | Table | Description | Primary Key |
 |---|---|---|
@@ -68,7 +68,6 @@ The database consists of eight relational tables, each serving a specific purpos
 | `business_category` | Represents the relationship between businesses and their categories. | (`business_id`, `category`) |
 | `user_friend` | Represents friendship relationships between users. | (`user_id`, `friend_id`) |
 | `checkin` | Stores check-in timestamps associated with businesses. | `business_id` |
-| `review_sentiment` | Stores sentiment analysis results derived from customer reviews. | `review_id` |
 | `recommendation` | Stores personalized recommendation results and ranking information. | `recommendation_id` |
 
 The schema supports analytical queries involving multiple entities while maintaining structured relationships between the original Yelp data and derived results.
@@ -77,7 +76,7 @@ The schema supports analytical queries involving multiple entities while maintai
 
 Each table has a primary key to uniquely identify its records. The `business_category` and `user_friend` tables use composite primary keys to represent relationships between entities.
 
-Foreign keys connect related tables, including users, businesses, reviews, categories, friendships, sentiment analysis results, and recommendations. These constraints ensure referential integrity across the database.
+Foreign keys connect related tables, including users, businesses, reviews, categories, friendships, and recommendations. These constraints ensure referential integrity across the database.
 
 The main foreign key relationships are summarized below.
 
@@ -89,7 +88,6 @@ The main foreign key relationships are summarized below.
 | `user_friend` | `user_id` | `user(user_id)` |
 | `user_friend` | `friend_id` | `user(user_id)` |
 | `checkin` | `business_id` | `business(business_id)` |
-| `review_sentiment` | `review_id` | `review(review_id)` |
 | `recommendation` | `user_id` | `user(user_id)` |
 | `recommendation` | `business_id` | `business(business_id)` |
 
@@ -102,9 +100,8 @@ The database establishes the following relationships:
 3. **Business–Category (1:N):** One business can be associated with multiple category records.
 4. **User–Friend (M:N):** Users can have multiple friends, represented through the `user_friend` relationship table.
 5. **Business–Checkin (1:0..1):** Each business can have at most one check-in record.
-6. **Review–Sentiment (1:0..1):** Each review can have at most one associated sentiment analysis record.
-7. **User–Recommendation (1:N):** One user can receive multiple recommendations.
-8. **Business–Recommendation (1:N):** One business can appear in recommendations for multiple users.
+6. **User–Recommendation (1:N):** One user can receive multiple recommendations.
+7. **Business–Recommendation (1:N):** One business can appear in recommendations for multiple users.
 
 These relationships allow the system to combine user behavior, business characteristics, review information, social connections, and analytical results.
 
@@ -114,7 +111,7 @@ The database ensures data integrity through primary keys, foreign keys, `NOT NUL
 
 Primary keys uniquely identify records, while foreign keys maintain relationships between tables. Composite primary keys prevent duplicate category and friendship associations.
 
-`CHECK` constraints validate review ratings (1–5), sentiment scores (−1 to 1), and recommendation scores (0–1). A `UNIQUE` constraint prevents duplicate recommendations for the same user, business, and algorithm.
+`CHECK` constraints validate review ratings (1–5) and recommendation scores (0–1). A `UNIQUE` constraint prevents duplicate recommendations for the same user, business, and algorithm.
 
 Cascading operations maintain consistency for relationships where they are defined.
 
@@ -132,7 +129,7 @@ The complete SQL schema is provided in Section 4.8.
 
 ### 4.8 SQL DDL — Complete Table Definitions
 
-The following SQL statements define the eight tables used in our system.
+The following SQL statements define the seven tables used in our system.
 
 The tables are created in an order that satisfies foreign key dependencies.
 
@@ -274,45 +271,6 @@ CREATE TABLE checkin (
 ```
 
 ```sql
-CREATE TABLE review_sentiment (
-    review_id VARCHAR(32) NOT NULL,
-    sentiment_label VARCHAR(20) NOT NULL,
-    sentiment_score FLOAT NOT NULL,
-    confidence_score FLOAT,
-    model_name VARCHAR(100) NOT NULL,
-    analyzed_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-
-    PRIMARY KEY (review_id),
-
-    KEY idx_sentiment_label (sentiment_label),
-
-    CONSTRAINT fk_sentiment_review
-        FOREIGN KEY (review_id)
-        REFERENCES review(review_id)
-        ON DELETE CASCADE
-        ON UPDATE CASCADE,
-
-    CONSTRAINT chk_confidence_score
-        CHECK (
-            confidence_score IS NULL
-            OR confidence_score BETWEEN 0 AND 1
-        ),
-
-    CONSTRAINT chk_sentiment_label
-        CHECK (
-            sentiment_label IN (
-                'Positive',
-                'Neutral',
-                'Negative'
-            )
-        ),
-
-    CONSTRAINT chk_sentiment_score
-        CHECK (sentiment_score BETWEEN -1 AND 1)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-```
-
-```sql
 CREATE TABLE recommendation (
     recommendation_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     user_id VARCHAR(32) NOT NULL,
@@ -354,7 +312,7 @@ CREATE TABLE recommendation (
 
 ### 4.9 Entity–Relationship Diagram
 
-The following Entity–Relationship Diagram illustrates the complete relational database structure, including all eight tables, their attributes, primary keys, foreign keys, and relationships.
+The following Entity–Relationship Diagram illustrates the complete relational database structure, including all seven tables, their attributes, primary keys, foreign keys, and relationships.
 
 The diagram uses crow's foot notation to represent relationship cardinalities.
 
@@ -430,15 +388,6 @@ erDiagram
         longtext checkin_dates
     }
 
-    REVIEW_SENTIMENT {
-        varchar(32) review_id PK,FK
-        varchar(20) sentiment_label
-        float sentiment_score
-        float confidence_score
-        varchar(100) model_name
-        datetime analyzed_at
-    }
-
     RECOMMENDATION {
         bigint recommendation_id PK
         varchar(32) user_id FK
@@ -458,8 +407,6 @@ erDiagram
     USER ||--o{ USER_FRIEND : friend
 
     BUSINESS ||--o| CHECKIN : has
-
-    REVIEW ||--o| REVIEW_SENTIMENT : analyzed_as
 
     USER ||--o{ RECOMMENDATION : receives
     BUSINESS ||--o{ RECOMMENDATION : appears_in
@@ -1018,7 +965,7 @@ The main challenges include large dataset sizes, data type inconsistencies, and 
 
 We address these issues through batch insertion, appropriate data type selection, data preprocessing, and indexing.
 
-The `review_sentiment` and `recommendation` tables will store derived results generated by the sentiment analysis and recommendation components.
+The `recommendation` table will store derived results generated by the recommendation component.
 
 
 ## (7) Output / Interface
@@ -1060,13 +1007,41 @@ The final system will demonstrate how relational database queries can support pe
 
 ## (8) Specializations
 
+### Major Specialization: Explainable Personalized Business Recommendation
+
+Our major specialization focuses on developing an explainable personalized business recommendation system using the Yelp Open Dataset.
+
+**Technical Approach**
+
+We will implement a user-based collaborative filtering algorithm using review histories and ratings stored in the `review` table. For a selected target user, the system will:
+
+1. Retrieve businesses previously reviewed by the target user and the ratings assigned.
+2. Identify other users who reviewed the same businesses.
+3. Calculate cosine similarity between the target user and other users from ratings of commonly reviewed businesses.
+4. Retain similar users with at least three commonly reviewed businesses and positive similarity.
+5. Find businesses highly rated by similar users but not yet reviewed by the target user.
+6. Predict the target user's rating for each candidate business using a similarity-weighted average of ratings from similar users.
+7. Rank candidate businesses and generate the Top 10 personalized recommendations.
+8. Allow optional filtering by city and business category.
+9. Store generated recommendation results in the `recommendation` table, including the user, business, algorithm, score, rank position, and creation time.
+
+To make recommendations explainable, the system will show the number of similar users supporting each recommended business and the historical ratings from the most similar supporting users.
+
+**Evaluation Plan**
+
+We will evaluate prediction accuracy by hiding a subset of existing user reviews, predicting ratings for the hidden businesses, and comparing the predictions with the actual ratings. We will use Mean Absolute Error (MAE) to summarize prediction error. We will also evaluate recommendation coverage by reporting how many users receive recommendations and how many candidate businesses can be recommended.
+
+**Expected Outcome**
+
+The system will generate an up-to-Top-10 ranked list of businesses for a selected user. Each recommendation will show the business name, location, category, predicted rating, recommendation rank, the number of supporting similar users, and an explanation of the ratings that contributed to the result.
+
 ### Minor Specialization: Advanced SQL and Business Intelligence Analytics
 
 Our minor specialization focuses on applying advanced SQL techniques to business intelligence analysis using the Yelp Open Dataset.
 
 **Technical Approach**
 
-We plan to use MySQL 8.0 to implement complex analytical queries involving multiple tables, including `business`, `review`, `business_category`, and `review_sentiment`.
+We plan to use MySQL 8.0 to implement complex analytical queries involving multiple tables, including `business`, `review`, and `business_category`.
 
 The main techniques include:
 
