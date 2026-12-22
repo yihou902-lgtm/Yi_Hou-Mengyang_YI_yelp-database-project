@@ -2,20 +2,12 @@
 import json
 import csv
 import getpass
-from pathlib import Path
+from yelp_paths import ROOT, input_files
 
 import mysql.connector
 from mysql.connector import errorcode
 
-# ==================================================
-# 1. Update these settings for your environment.
-# ==================================================
-
-# Set this to the directory containing the Yelp JSON files.
-DATA_DIR = Path.home() / "Documents/jhu_school/database/project/archive"
-
-# JSON file name
-JSON_FILE = DATA_DIR / "yelp_academic_dataset_review.json"
+JSON_FILE = input_files("review")["review"]
 
 # MySQL connection settings
 DB_HOST = "localhost"
@@ -28,23 +20,12 @@ BATCH_SIZE = 1000
 # Progress reporting interval
 PRINT_EVERY = 10000
 
-# Save progress and error logs alongside the JSON file.
-PROGRESS_FILE = DATA_DIR / "review_import_progress.json"
-ERROR_FILE = DATA_DIR / "review_import_errors.csv"
+# Keep generated files separate from downloaded data and legacy checkpoints.
+STATE_DIR = ROOT / ".import_state"
+STATE_DIR.mkdir(exist_ok=True)
+PROGRESS_FILE = STATE_DIR / "review_import_progress.json"
+ERROR_FILE = STATE_DIR / "review_import_errors.csv"
 
-# ==================================================
-# 2. Check the input file.
-# ==================================================
-
-if not JSON_FILE.is_file():
-    raise FileNotFoundError(
-        f"JSON file not found: {JSON_FILE}\n"
-        "Check the DATA_DIR setting."
-    )
-
-# ==================================================
-# 3. Load the last checkpoint.
-# ==================================================
 
 def load_progress():
     if not PROGRESS_FILE.exists():
@@ -53,6 +34,13 @@ def load_progress():
     with PROGRESS_FILE.open("r", encoding="utf-8") as f:
         data = json.load(f)
 
+    if data.get("source") != source:
+        return 0
+    # A copied checkpoint must never skip rows in a newly created database.
+    with conn.cursor() as check:
+        check.execute("SELECT 1 FROM review LIMIT 1")
+        if not check.fetchone():
+            return 0
     return int(data.get("last_line", 0))
 
 
@@ -61,7 +49,7 @@ def save_progress(last_line):
 
     with temp_file.open("w", encoding="utf-8") as f:
         json.dump(
-            {"last_line": last_line},
+            {"last_line": last_line, "source": source},
             f,
             indent=2
         )
@@ -114,6 +102,11 @@ ON DUPLICATE KEY UPDATE
 # 6. Initialize counters.
 # ==================================================
 
+with conn.cursor() as check:
+    check.execute("SELECT @@server_uuid, DATABASE()")
+    server, database = check.fetchone()
+stat = JSON_FILE.stat()
+source = [str(JSON_FILE), stat.st_size, stat.st_mtime_ns, server, database]
 start_line = load_progress()
 
 processed = 0

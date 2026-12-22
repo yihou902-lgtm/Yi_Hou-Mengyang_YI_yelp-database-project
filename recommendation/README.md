@@ -32,7 +32,7 @@ For a new evaluation run `python3 evaluation.py --size 100 --out exports`. Use -
 
 ## Reproduce the included sample
 
-Use a local MySQL account with CREATE DATABASE permission. Keep the parent directory's **Create database1** file and the original Yelp business and review JSON files under **../archive/**. The importer creates a new database and stops if that name already exists. It populates the fields needed by this module, including user IDs from reviews. No profile or review text is required.
+Use a local MySQL account with CREATE DATABASE permission. Keep **Create database1** and **yelp_paths.py** in the project root. Place the original Yelp business and review JSON files under **../archive/** or set **YELP_DATA_DIR**. You can also run `python3 load_sample.py --data-dir "/path/to/Yelp Data"`. Add `--check` to test paths without creating a database. The importer creates a new database and stops if that name already exists. It populates the fields needed by this module, including user IDs from reviews. No profile or review text is required.
 
 ```sh
 python3 load_sample.py

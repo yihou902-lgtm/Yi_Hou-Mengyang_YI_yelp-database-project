@@ -1,14 +1,10 @@
 
 import json
 import getpass
-from pathlib import Path
+from yelp_paths import input_files
 import mysql.connector
 
-# Set the path to the Yelp user JSON file relative to your home directory.
-file_path = (
-    Path.home()
-    / "path/to/yelp_academic_dataset_user.json"
-)
+file_path = input_files("user")["user"]
 
 # Connect to MySQL.
 conn = mysql.connector.connect(

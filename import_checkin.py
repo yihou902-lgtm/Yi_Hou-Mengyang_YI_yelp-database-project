@@ -2,7 +2,7 @@
 """Import Yelp JSONL checkins into yelp_project.checkin (business_id, checkin_dates)."""
 import getpass
 import json
-from pathlib import Path
+from yelp_paths import input_files
 
 import mysql.connector
 from mysql.connector import Error
@@ -11,11 +11,7 @@ BATCH_SIZE = 1000
 
 
 def main():
-    raw_path = input('Path to the Yelp check-in JSON file: ').strip().strip('"').strip("'")
-    path = Path(raw_path).expanduser()
-    if not path.is_file():
-        print(f'File not found: {path}')
-        return
+    path = input_files('checkin')['checkin']
 
     host = input('MySQL host [localhost]: ').strip() or 'localhost'
     username = input('MySQL username [root]: ').strip() or 'root'
