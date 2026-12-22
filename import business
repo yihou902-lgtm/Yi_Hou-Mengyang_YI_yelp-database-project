@@ -4,14 +4,14 @@ import getpass
 from pathlib import Path
 import mysql.connector
 
-# Yelp JSON 文件位置（修改成自己的）
-file_path = Path.home() / "加上自己本地的yelp_academic_dataset_business.json地址"
+# Set the path to the Yelp business JSON file relative to your home directory.
+file_path = Path.home() / "path/to/yelp_academic_dataset_business.json"
 
-# 连接 MySQL
+# Connect to MySQL.
 conn = mysql.connector.connect(
     host="localhost",
     user="root",
-    password=getpass.getpass("请输入 MySQL 密码: "),
+    password=getpass.getpass("Enter your MySQL password: "),
     database="yelp_project"
 )
 
@@ -60,7 +60,7 @@ try:
             count += 1
 
     conn.commit()
-    print(f"成功处理 {count} 条 business 数据！")
+    print(f"Successfully processed {count} business records.")
 
 except Exception:
     conn.rollback()

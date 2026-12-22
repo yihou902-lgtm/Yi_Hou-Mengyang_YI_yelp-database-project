@@ -8,42 +8,42 @@ import mysql.connector
 from mysql.connector import errorcode
 
 # ==================================================
-# 1. 配置区域：每个人只需要修改这里
+# 1. Update these settings for your environment.
 # ==================================================
 
-# 改成自己存放 Yelp JSON 文件的文件夹
+# Set this to the directory containing the Yelp JSON files.
 DATA_DIR = Path.home() / "Documents/jhu_school/database/project/archive"
 
-# JSON 文件名称
+# JSON file name
 JSON_FILE = DATA_DIR / "yelp_academic_dataset_review.json"
 
-# MySQL 连接信息
+# MySQL connection settings
 DB_HOST = "localhost"
 DB_USER = "root"
 DB_NAME = "yelp_project"
 
-# 每批提交多少条
+# Records per commit
 BATCH_SIZE = 1000
 
-# 每处理多少条显示一次进度
+# Progress reporting interval
 PRINT_EVERY = 10000
 
-# 进度和错误日志保存在 JSON 文件旁边
+# Save progress and error logs alongside the JSON file.
 PROGRESS_FILE = DATA_DIR / "review_import_progress.json"
 ERROR_FILE = DATA_DIR / "review_import_errors.csv"
 
 # ==================================================
-# 2. 检查文件
+# 2. Check the input file.
 # ==================================================
 
 if not JSON_FILE.is_file():
     raise FileNotFoundError(
-        f"找不到 JSON 文件：{JSON_FILE}\n"
-        "请检查 DATA_DIR 是否正确。"
+        f"JSON file not found: {JSON_FILE}\n"
+        "Check the DATA_DIR setting."
     )
 
 # ==================================================
-# 3. 读取断点
+# 3. Load the last checkpoint.
 # ==================================================
 
 def load_progress():
@@ -70,10 +70,10 @@ def save_progress(last_line):
 
 
 # ==================================================
-# 4. 连接数据库
+# 4. Connect to the database.
 # ==================================================
 
-password = getpass.getpass("请输入 MySQL 密码: ")
+password = getpass.getpass("Enter your MySQL password: ")
 
 conn = mysql.connector.connect(
     host=DB_HOST,
@@ -83,7 +83,7 @@ conn = mysql.connector.connect(
     autocommit=False
 )
 
-# 真正的参数化 SQL，避免特殊评论文本造成语法错误
+# Use parameterized SQL to handle special characters in reviews.
 cursor = conn.cursor(prepared=True)
 
 # ==================================================
@@ -111,7 +111,7 @@ ON DUPLICATE KEY UPDATE
 """
 
 # ==================================================
-# 6. 初始化统计
+# 6. Initialize counters.
 # ==================================================
 
 start_line = load_progress()
@@ -125,19 +125,19 @@ batch_count = 0
 last_committed_line = start_line
 
 print("\n========== Yelp Review Import ==========")
-print(f"JSON 文件：{JSON_FILE}")
-print(f"数据库：{DB_NAME}")
-print(f"上次完成行号：{start_line:,}")
+print(f"JSON file: {JSON_FILE}")
+print(f"Database: {DB_NAME}")
+print(f"Last completed line: {start_line:,}")
 
 if start_line == 0:
-    print("模式：从头开始导入")
+    print("Starting the import from the beginning.")
 else:
-    print(f"模式：断点续传，从第 {start_line + 1:,} 行开始")
+    print(f"Resuming the import at line {start_line + 1:,}.")
 
 print("========================================\n")
 
 # ==================================================
-# 7. 导入
+# 7. Import reviews.
 # ==================================================
 
 try:
@@ -157,7 +157,7 @@ try:
 
         for line_number, line in enumerate(file, start=1):
 
-            # 跳过已经成功提交的部分
+            # Skip records that have already been committed.
             if line_number <= start_line:
                 continue
 
@@ -221,7 +221,7 @@ try:
             processed += 1
             batch_count += 1
 
-            # 每 1000 条提交一次
+            # Commit each batch.
             if batch_count >= BATCH_SIZE:
                 conn.commit()
                 save_progress(line_number)
@@ -229,44 +229,44 @@ try:
                 last_committed_line = line_number
                 batch_count = 0
 
-            # 每 10000 条输出一次进度
+            # Report progress at the configured interval.
             if processed % PRINT_EVERY == 0:
                 print(
-                    f"行号 {line_number:,} | "
-                    f"新增 {inserted:,} | "
-                    f"重复 {duplicates:,} | "
-                    f"跳过 {skipped:,}",
+                    f"Line {line_number:,} | "
+                    f"Inserted {inserted:,} | "
+                    f"Duplicates {duplicates:,} | "
+                    f"Skipped {skipped:,}",
                     flush=True
                 )
 
-        # 提交最后不足 1000 条的数据
+        # Commit the remaining records.
         conn.commit()
         save_progress(line_number if processed else start_line)
 
-    print("\n========== 导入完成 ==========")
-    print(f"本次读取：{processed:,}")
-    print(f"新增：{inserted:,}")
-    print(f"重复：{duplicates:,}")
-    print(f"跳过：{skipped:,}")
-    print(f"进度文件：{PROGRESS_FILE}")
-    print(f"错误日志：{ERROR_FILE}")
+    print("\n========== Import complete ==========")
+    print(f"Records read this run: {processed:,}")
+    print(f"Inserted: {inserted:,}")
+    print(f"Duplicates: {duplicates:,}")
+    print(f"Skipped: {skipped:,}")
+    print(f"Progress file: {PROGRESS_FILE}")
+    print(f"Error log: {ERROR_FILE}")
     print("================================")
 
 except KeyboardInterrupt:
     conn.rollback()
 
-    print("\n用户中断导入。")
-    print(f"最后保存的断点：{last_committed_line:,}")
-    print("下次运行会自动继续。")
+    print("\nImport interrupted by the user.")
+    print(f"Last saved checkpoint: {last_committed_line:,}")
+    print("The import will resume automatically on the next run.")
 
 except Exception as e:
     conn.rollback()
 
-    print("\n导入异常中断！")
-    print(f"错误类型：{type(e).__name__}")
-    print(f"错误信息：{e}")
-    print(f"最后保存的断点：{last_committed_line:,}")
-    print("已提交的数据不会被清空。")
+    print("\nImport stopped unexpectedly.")
+    print(f"Error type: {type(e).__name__}")
+    print(f"Error message: {e}")
+    print(f"Last saved checkpoint: {last_committed_line:,}")
+    print("Previously committed records are safe.")
     raise
 
 finally:

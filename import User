@@ -4,23 +4,23 @@ import getpass
 from pathlib import Path
 import mysql.connector
 
-# Yelp user.json 文件路径（修改成自己的）
+# Set the path to the Yelp user JSON file relative to your home directory.
 file_path = (
     Path.home()
-    / "自己本地的地址/yelp_academic_dataset_user.json"
+    / "path/to/yelp_academic_dataset_user.json"
 )
 
-# 连接 MySQL
+# Connect to MySQL.
 conn = mysql.connector.connect(
     host="localhost",
     user="root",
-    password=getpass.getpass("请输入 MySQL 密码: "),
+    password=getpass.getpass("Enter your MySQL password: "),
     database="yelp_project"
 )
 
 cursor = conn.cursor()
 
-# 导入全部 22 个字段
+# Import all 22 fields.
 sql = """
 INSERT INTO `user` (
     user_id, name, review_count, yelping_since,
@@ -74,17 +74,17 @@ try:
             cursor.execute(sql, values)
             count += 1
 
-            # 每 1000 条提交一次
+            # Commit every 1,000 records.
             if count % batch_size == 0:
                 conn.commit()
-                print(f"已处理 {count:,} 条 user 数据", flush=True)
+                print(f"Processed {count:,} user records.", flush=True)
 
     conn.commit()
-    print(f"\n导入完成！共处理 {count:,} 条 user 数据。")
+    print(f"\nImport complete. Processed {count:,} user records.")
 
 except Exception:
     conn.rollback()
-    print(f"导入中断，已处理 {count:,} 条，请检查报错。")
+    print(f"Import stopped after {count:,} records. Check the error details.")
     raise
 
 finally:

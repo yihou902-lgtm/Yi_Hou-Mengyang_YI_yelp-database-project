@@ -11,10 +11,10 @@ BATCH_SIZE = 1000
 
 
 def main():
-    raw_path = input('Yelp checkin JSON 文件路径: ').strip().strip('"').strip("'")
+    raw_path = input('Path to the Yelp check-in JSON file: ').strip().strip('"').strip("'")
     path = Path(raw_path).expanduser()
     if not path.is_file():
-        print(f'文件不存在: {path}')
+        print(f'File not found: {path}')
         return
 
     host = input('MySQL host [localhost]: ').strip() or 'localhost'
@@ -30,7 +30,7 @@ def main():
         cursor.execute('SHOW COLUMNS FROM `checkin`')
         cols = {row[0] for row in cursor.fetchall()}
         if not {'business_id', 'checkin_dates'}.issubset(cols):
-            raise ValueError('checkin 表必须包含 business_id 和 checkin_dates 字段。')
+            raise ValueError('The checkin table must contain the business_id and checkin_dates columns.')
 
         # Check whether referenced business IDs exist, to avoid an FK failure halfway through.
         sql = ('INSERT INTO `checkin` (`business_id`, `checkin_dates`) '
@@ -47,10 +47,10 @@ def main():
                     bid = obj['business_id']
                     dates = obj['date']
                     if not isinstance(bid, str) or not bid or not isinstance(dates, str):
-                        raise ValueError('business_id/date 类型不正确')
+                        raise ValueError('Invalid data type for business_id or date')
                 except (json.JSONDecodeError, KeyError, ValueError) as exc:
                     skipped += 1
-                    print(f'跳过第 {line_no} 行: {exc}')
+                    print(f'Skipping line {line_no}: {exc}')
                     continue
                 batch.append((bid, dates))
                 parsed += 1
@@ -59,18 +59,18 @@ def main():
                     conn.commit()
                     batch.clear()
                     if parsed % 10000 == 0:
-                        print(f'已处理 {parsed:,} 条 JSON 记录 ...', flush=True)
+                        print(f'Processed {parsed:,} JSON records ...', flush=True)
             if batch:
                 cursor.executemany(sql, batch)
                 conn.commit()
 
         cursor.execute('SELECT COUNT(*) FROM `checkin`')
         count = cursor.fetchone()[0]
-        print(f'完成！解析记录: {parsed:,}；跳过无效记录: {skipped:,}；checkin 表总行数: {count:,}')
-        print('提示：若出现外键错误，说明 JSON 中有 business_id 不在 business 表中。')
+        print(f'Import complete. Records parsed: {parsed:,} | Invalid records skipped: {skipped:,} | Total rows in checkin: {count:,}')
+        print('If you see a foreign key error, check for business_id values missing from the business table.')
     except (Error, ValueError) as exc:
-        print(f'导入失败: {exc}')
-        print('之前已经提交的批次仍保留；修复后可重新运行，重复 business_id 会更新而不是重复插入。')
+        print(f'Import failed: {exc}')
+        print('Previously committed batches are saved. Fix the error and rerun the import. Existing business IDs will be updated without creating duplicates.')
     finally:
         if cursor is not None:
             cursor.close()
