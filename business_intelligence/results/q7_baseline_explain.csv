@@ -1,0 +1,21 @@
+EXPLAIN
+"-> Limit: 200 row(s)
+    -> Filter: ((grouping(rollup_group_item(markets.city,0)) = 0) and (grouping(rollup_group_item(markets.category,1)) = 0))
+        -> Sort: city, category, grouping(rollup_group_item(markets.yr,2)), yr
+            -> Stream results
+                -> Group aggregate with rollup: sum(annual.n), sum(annual.points), sum(annual.n)
+                    -> Sort: city, category, yr
+                        -> Stream results  (cost=422759 rows=0)
+                            -> Nested loop inner join  (cost=422759 rows=0)
+                                -> Filter: (bc.category in ('Restaurants','Food'))  (cost=64489 rows=143308)
+                                    -> Covering index range scan on bc using idx_category over (category = 'Food') OR (category = 'Restaurants')  (cost=64489 rows=143308)
+                                -> Index lookup on a using <auto_key0> (business_id = bc.business_id)  (cost=0.25..2.5 rows=10)
+                                    -> Materialize CTE annual  (cost=0..0 rows=0)
+                                        -> Table scan on <temporary>
+                                            -> Aggregate using temporary table
+                                                -> Nested loop inner join  (cost=7.71e+6 rows=1.13e+6)
+                                                    -> Filter: (review.`date` is not null)  (cost=1.14e+6 rows=5.97e+6)
+                                                        -> Table scan on review  (cost=1.14e+6 rows=6.63e+6)
+                                                    -> Filter: (b.city = 'Philadelphia')  (cost=0.999 rows=0.19)
+                                                        -> Single-row index lookup on b using PRIMARY (business_id = review.business_id)  (cost=0.999 rows=1)
+"

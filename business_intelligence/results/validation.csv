@@ -1,0 +1,2 @@
+db_name,server_version,businesses,category_links,orphan_links,reviews,first_date,last_date,undated,invalid_stars,orphan_reviews
+yelp_project,26.10.0,150346,663357,0,6990247,2005-02-16 03:23:22,2022-01-19 19:48:45,0,0,0

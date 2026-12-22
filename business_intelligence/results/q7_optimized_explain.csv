@@ -1,0 +1,17 @@
+EXPLAIN
+"-> Limit: 200 row(s)
+    -> Filter: ((grouping(rollup_group_item(markets.city,0)) = 0) and (grouping(rollup_group_item(markets.category,1)) = 0))
+        -> Sort: city, category, grouping(rollup_group_item(markets.yr,2)), yr
+            -> Stream results
+                -> Group aggregate with rollup: sum(1), sum(review.points), sum(1)
+                    -> Sort: city, category, yr
+                        -> Stream results  (cost=7.3e+6 rows=1.11e+6)
+                            -> Nested loop inner join  (cost=7.3e+6 rows=1.11e+6)
+                                -> Nested loop inner join  (cost=4.9e+6 rows=1.13e+6)
+                                    -> Filter: (r.`date` is not null)  (cost=1.14e+6 rows=5.97e+6)
+                                        -> Table scan on r  (cost=1.14e+6 rows=6.63e+6)
+                                    -> Filter: (b.city = 'Philadelphia')  (cost=0.529 rows=0.19)
+                                        -> Single-row index lookup on b using PRIMARY (business_id = r.business_id)  (cost=0.529 rows=1)
+                                -> Filter: (bc.category in ('Restaurants','Food'))  (cost=1.73 rows=0.975)
+                                    -> Covering index lookup on bc using PRIMARY (business_id = r.business_id)  (cost=1.73 rows=3.91)
+"

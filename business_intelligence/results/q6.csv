@@ -1,0 +1,85 @@
+business_id,business_name,category,total_reviews,negative_percentage,negative_rank,review_year,previous_year,yearly_review_count,yearly_avg_rating,previous_avg_rating,rating_change,declining_rating
+3RRvxFR5V_p4NicI7DGVEA,McDonald's,Restaurants,29,100.00,1,2012,,2,1.50,,,0
+3RRvxFR5V_p4NicI7DGVEA,McDonald's,Restaurants,29,100.00,1,2013,2012,1,2.00,1.50,0.50,0
+3RRvxFR5V_p4NicI7DGVEA,McDonald's,Restaurants,29,100.00,1,2015,2013,1,1.00,2.00,-1.00,1
+3RRvxFR5V_p4NicI7DGVEA,McDonald's,Restaurants,29,100.00,1,2016,2015,6,1.00,1.00,0.00,0
+3RRvxFR5V_p4NicI7DGVEA,McDonald's,Restaurants,29,100.00,1,2017,2016,2,1.50,1.00,0.50,0
+3RRvxFR5V_p4NicI7DGVEA,McDonald's,Restaurants,29,100.00,1,2018,2017,6,1.33,1.50,-0.17,1
+3RRvxFR5V_p4NicI7DGVEA,McDonald's,Restaurants,29,100.00,1,2019,2018,4,1.00,1.33,-0.33,1
+3RRvxFR5V_p4NicI7DGVEA,McDonald's,Restaurants,29,100.00,1,2020,2019,4,1.00,1.00,0.00,0
+3RRvxFR5V_p4NicI7DGVEA,McDonald's,Restaurants,29,100.00,1,2021,2020,3,1.00,1.00,0.00,0
+8VOAQKQkYJsKrkFfCXkP_g,Chipotle Mexican Grill,Restaurants,20,100.00,1,2021,,20,1.20,,,0
+bKiZJTI0-zrH7n4xM5kHcA,Burger King,Restaurants,24,100.00,1,2012,,1,2.00,,,0
+bKiZJTI0-zrH7n4xM5kHcA,Burger King,Restaurants,24,100.00,1,2014,2012,2,1.00,2.00,-1.00,1
+bKiZJTI0-zrH7n4xM5kHcA,Burger King,Restaurants,24,100.00,1,2015,2014,2,1.00,1.00,0.00,0
+bKiZJTI0-zrH7n4xM5kHcA,Burger King,Restaurants,24,100.00,1,2016,2015,3,1.00,1.00,0.00,0
+bKiZJTI0-zrH7n4xM5kHcA,Burger King,Restaurants,24,100.00,1,2017,2016,5,1.00,1.00,0.00,0
+bKiZJTI0-zrH7n4xM5kHcA,Burger King,Restaurants,24,100.00,1,2018,2017,2,1.00,1.00,0.00,0
+bKiZJTI0-zrH7n4xM5kHcA,Burger King,Restaurants,24,100.00,1,2019,2018,4,1.25,1.00,0.25,0
+bKiZJTI0-zrH7n4xM5kHcA,Burger King,Restaurants,24,100.00,1,2020,2019,1,1.00,1.25,-0.25,1
+bKiZJTI0-zrH7n4xM5kHcA,Burger King,Restaurants,24,100.00,1,2021,2020,3,1.00,1.00,0.00,0
+bKiZJTI0-zrH7n4xM5kHcA,Burger King,Restaurants,24,100.00,1,2022,2021,1,1.00,1.00,0.00,0
+Mu90i2c_9B5LOW4FpCWjEw,McDonald's,Restaurants,21,100.00,1,2012,,1,1.00,,,0
+Mu90i2c_9B5LOW4FpCWjEw,McDonald's,Restaurants,21,100.00,1,2013,2012,2,1.00,1.00,0.00,0
+Mu90i2c_9B5LOW4FpCWjEw,McDonald's,Restaurants,21,100.00,1,2015,2013,2,2.00,1.00,1.00,0
+Mu90i2c_9B5LOW4FpCWjEw,McDonald's,Restaurants,21,100.00,1,2016,2015,2,1.00,2.00,-1.00,1
+Mu90i2c_9B5LOW4FpCWjEw,McDonald's,Restaurants,21,100.00,1,2017,2016,3,1.00,1.00,0.00,0
+Mu90i2c_9B5LOW4FpCWjEw,McDonald's,Restaurants,21,100.00,1,2019,2017,4,1.00,1.00,0.00,0
+Mu90i2c_9B5LOW4FpCWjEw,McDonald's,Restaurants,21,100.00,1,2020,2019,6,1.00,1.00,0.00,0
+Mu90i2c_9B5LOW4FpCWjEw,McDonald's,Restaurants,21,100.00,1,2021,2020,1,1.00,1.00,0.00,0
+N9L1B3TD57wyDl7f3Awlcg,KFC,Restaurants,31,100.00,1,2010,,1,2.00,,,0
+N9L1B3TD57wyDl7f3Awlcg,KFC,Restaurants,31,100.00,1,2013,2010,1,1.00,2.00,-1.00,1
+N9L1B3TD57wyDl7f3Awlcg,KFC,Restaurants,31,100.00,1,2014,2013,1,1.00,1.00,0.00,0
+N9L1B3TD57wyDl7f3Awlcg,KFC,Restaurants,31,100.00,1,2015,2014,1,1.00,1.00,0.00,0
+N9L1B3TD57wyDl7f3Awlcg,KFC,Restaurants,31,100.00,1,2016,2015,4,1.25,1.00,0.25,0
+N9L1B3TD57wyDl7f3Awlcg,KFC,Restaurants,31,100.00,1,2017,2016,6,1.33,1.25,0.08,0
+N9L1B3TD57wyDl7f3Awlcg,KFC,Restaurants,31,100.00,1,2018,2017,2,1.00,1.33,-0.33,1
+N9L1B3TD57wyDl7f3Awlcg,KFC,Restaurants,31,100.00,1,2019,2018,7,1.14,1.00,0.14,0
+N9L1B3TD57wyDl7f3Awlcg,KFC,Restaurants,31,100.00,1,2020,2019,3,1.00,1.14,-0.14,1
+N9L1B3TD57wyDl7f3Awlcg,KFC,Restaurants,31,100.00,1,2021,2020,5,1.00,1.00,0.00,0
+r45pPMV6GL4vpD4TFiaYQw,Bella Pizza,Restaurants,42,100.00,1,2012,,3,1.33,,,0
+r45pPMV6GL4vpD4TFiaYQw,Bella Pizza,Restaurants,42,100.00,1,2013,2012,3,1.00,1.33,-0.33,1
+r45pPMV6GL4vpD4TFiaYQw,Bella Pizza,Restaurants,42,100.00,1,2014,2013,9,1.11,1.00,0.11,0
+r45pPMV6GL4vpD4TFiaYQw,Bella Pizza,Restaurants,42,100.00,1,2015,2014,15,1.00,1.11,-0.11,1
+r45pPMV6GL4vpD4TFiaYQw,Bella Pizza,Restaurants,42,100.00,1,2016,2015,12,1.00,1.00,0.00,0
+tpSeNezanZDvsXWR7Hhi1w,Taco Bell,Restaurants,27,100.00,1,2014,,1,2.00,,,0
+tpSeNezanZDvsXWR7Hhi1w,Taco Bell,Restaurants,27,100.00,1,2015,2014,5,1.00,2.00,-1.00,1
+tpSeNezanZDvsXWR7Hhi1w,Taco Bell,Restaurants,27,100.00,1,2016,2015,15,1.07,1.00,0.07,0
+tpSeNezanZDvsXWR7Hhi1w,Taco Bell,Restaurants,27,100.00,1,2017,2016,6,1.00,1.07,-0.07,1
+h696v2N0hcOOdsg1ebt5Ig,McDonald's,Restaurants,50,98.00,8,2008,,1,1.00,,,0
+h696v2N0hcOOdsg1ebt5Ig,McDonald's,Restaurants,50,98.00,8,2011,2008,2,1.50,1.00,0.50,0
+h696v2N0hcOOdsg1ebt5Ig,McDonald's,Restaurants,50,98.00,8,2013,2011,2,1.50,1.50,0.00,0
+h696v2N0hcOOdsg1ebt5Ig,McDonald's,Restaurants,50,98.00,8,2015,2013,4,1.00,1.50,-0.50,1
+h696v2N0hcOOdsg1ebt5Ig,McDonald's,Restaurants,50,98.00,8,2016,2015,8,1.00,1.00,0.00,0
+h696v2N0hcOOdsg1ebt5Ig,McDonald's,Restaurants,50,98.00,8,2017,2016,7,1.57,1.00,0.57,0
+h696v2N0hcOOdsg1ebt5Ig,McDonald's,Restaurants,50,98.00,8,2018,2017,14,1.07,1.57,-0.50,1
+h696v2N0hcOOdsg1ebt5Ig,McDonald's,Restaurants,50,98.00,8,2019,2018,12,1.00,1.07,-0.07,1
+r4Fb5mUHIhjjpGABPGitqA,McDonald's,Restaurants,46,97.83,9,2014,,2,1.00,,,0
+r4Fb5mUHIhjjpGABPGitqA,McDonald's,Restaurants,46,97.83,9,2015,2014,3,1.33,1.00,0.33,0
+r4Fb5mUHIhjjpGABPGitqA,McDonald's,Restaurants,46,97.83,9,2016,2015,4,1.50,1.33,0.17,0
+r4Fb5mUHIhjjpGABPGitqA,McDonald's,Restaurants,46,97.83,9,2017,2016,7,1.00,1.50,-0.50,1
+r4Fb5mUHIhjjpGABPGitqA,McDonald's,Restaurants,46,97.83,9,2018,2017,3,1.00,1.00,0.00,0
+r4Fb5mUHIhjjpGABPGitqA,McDonald's,Restaurants,46,97.83,9,2019,2018,12,1.00,1.00,0.00,0
+r4Fb5mUHIhjjpGABPGitqA,McDonald's,Restaurants,46,97.83,9,2020,2019,7,1.14,1.00,0.14,0
+r4Fb5mUHIhjjpGABPGitqA,McDonald's,Restaurants,46,97.83,9,2021,2020,7,1.00,1.14,-0.14,1
+r4Fb5mUHIhjjpGABPGitqA,McDonald's,Restaurants,46,97.83,9,2022,2021,1,1.00,1.00,0.00,0
+1Jo4UC0YNPoPm9Gfur8tQA,McDonald's,Restaurants,39,97.44,10,2010,,1,1.00,,,0
+1Jo4UC0YNPoPm9Gfur8tQA,McDonald's,Restaurants,39,97.44,10,2012,2010,2,2.00,1.00,1.00,0
+1Jo4UC0YNPoPm9Gfur8tQA,McDonald's,Restaurants,39,97.44,10,2014,2012,2,1.50,2.00,-0.50,1
+1Jo4UC0YNPoPm9Gfur8tQA,McDonald's,Restaurants,39,97.44,10,2015,2014,1,2.00,1.50,0.50,0
+1Jo4UC0YNPoPm9Gfur8tQA,McDonald's,Restaurants,39,97.44,10,2016,2015,2,1.00,2.00,-1.00,1
+1Jo4UC0YNPoPm9Gfur8tQA,McDonald's,Restaurants,39,97.44,10,2017,2016,3,1.33,1.00,0.33,0
+1Jo4UC0YNPoPm9Gfur8tQA,McDonald's,Restaurants,39,97.44,10,2018,2017,4,1.00,1.33,-0.33,1
+1Jo4UC0YNPoPm9Gfur8tQA,McDonald's,Restaurants,39,97.44,10,2019,2018,4,1.00,1.00,0.00,0
+1Jo4UC0YNPoPm9Gfur8tQA,McDonald's,Restaurants,39,97.44,10,2020,2019,5,1.00,1.00,0.00,0
+1Jo4UC0YNPoPm9Gfur8tQA,McDonald's,Restaurants,39,97.44,10,2021,2020,15,1.07,1.00,0.07,0
+gq4zw-ru_rkZ2UBIanaZFQ,McDonald's,Restaurants,39,97.44,10,2010,,2,1.00,,,0
+gq4zw-ru_rkZ2UBIanaZFQ,McDonald's,Restaurants,39,97.44,10,2011,2010,2,1.00,1.00,0.00,0
+gq4zw-ru_rkZ2UBIanaZFQ,McDonald's,Restaurants,39,97.44,10,2012,2011,1,5.00,1.00,4.00,0
+gq4zw-ru_rkZ2UBIanaZFQ,McDonald's,Restaurants,39,97.44,10,2014,2012,1,1.00,5.00,-4.00,1
+gq4zw-ru_rkZ2UBIanaZFQ,McDonald's,Restaurants,39,97.44,10,2015,2014,1,1.00,1.00,0.00,0
+gq4zw-ru_rkZ2UBIanaZFQ,McDonald's,Restaurants,39,97.44,10,2016,2015,2,1.00,1.00,0.00,0
+gq4zw-ru_rkZ2UBIanaZFQ,McDonald's,Restaurants,39,97.44,10,2017,2016,6,1.00,1.00,0.00,0
+gq4zw-ru_rkZ2UBIanaZFQ,McDonald's,Restaurants,39,97.44,10,2018,2017,13,1.00,1.00,0.00,0
+gq4zw-ru_rkZ2UBIanaZFQ,McDonald's,Restaurants,39,97.44,10,2019,2018,9,1.00,1.00,0.00,0
+gq4zw-ru_rkZ2UBIanaZFQ,McDonald's,Restaurants,39,97.44,10,2020,2019,2,1.00,1.00,0.00,0
