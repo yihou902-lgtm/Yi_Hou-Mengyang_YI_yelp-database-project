@@ -2,6 +2,10 @@
 
 Database course project by Yi Hou and Mengyang Yi. The project uses the Yelp Academic Dataset with MySQL 8.0 to support personalized business recommendations and business-intelligence analysis.
 
+## Start here
+
+Open [the offline demo](recommendation/results/demo.html) and [BI tables](business_intelligence/results/tables.md) without a database. See [the user guide](USER_GUIDE.md) for the sample, full import, staging steps and benchmark. [Sources and disclosures](SOURCES.md) covers data, software and AI assistance. The annotated schema is in [Create database1](Create%20database1).
+
 ## Data Source
 
 The data is sourced from the [Yelp Dataset on Kaggle](https://www.kaggle.com/datasets/yelp-dataset/yelp-dataset/data). The project uses these source files:

@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-This module turns Yelp review histories into four report tables for the minor specialization. It adapts the repository's full-population queries in `../analytics/` and the designs in `../pr1.md`. It operates on the existing database independently of personalized recommendations.
+This module turns Yelp review histories into four report tables for the minor specialization. It adapts the repository's full-population queries in `../phase1_representative_queries.sql` and the designs in `../pr1.md`. It operates on the existing database independently of personalized recommendations.
 
 ## Database Requirements
 
@@ -39,7 +39,7 @@ Counts come from actual reviews. Undated observations contribute to lifetime met
 | Q7 | Philadelphia, Restaurants and Food, limit 200 | Annual counts plus weighted All Years totals within each category. |
 | Q8 | At least 20 reviews, limit 100 | Scores use a 60% rating, 20% log volume and 20% consistency mix. Higher is better. |
 
-Change the literals in WHERE, HAVING and LIMIT in both copies to customize a comparison. Keep the corresponding bounds, headings and year selection in `validate.py` aligned. Increase the cap to keep complete histories and subtotals when widening the scope. The parent analytics queries provide uncapped output.
+Change the literals in WHERE, HAVING and LIMIT in both copies to customize a comparison. Keep the corresponding bounds, headings and year selection in `validate.py` aligned. Increase the cap to keep complete histories and subtotals when widening the scope. See the Phase I SQL for the original query designs.
 
 ## Installation and Execution Instructions
 
