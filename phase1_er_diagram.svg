@@ -1,0 +1,301 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1468" height="1394" viewBox="0 0 1468 1394"><title>Yelp database entity relationships</title><style>text{font:14px Arial,sans-serif;fill:#111}.h{font-weight:bold}path{stroke:#333;stroke-width:1.25;fill:none}</style><rect width="100%" height="100%" fill="white"/>
+<rect x="1030" y="14" width="288" height="37" fill="#eceaff" stroke="#8368bb"/>
+<text x="1174.0" y="38" text-anchor="middle" class="h">USER</text>
+<rect x="1030" y="51" width="288" height="37" fill="white" stroke="#8368bb"/>
+<path d="M1134 51v37 M1279 51v37"/>
+<text x="1038" y="75" text-anchor="start" class="">varchar(32)</text>
+<text x="1142" y="75" text-anchor="start" class="">user_id</text>
+<text x="1285" y="75" text-anchor="start" class="">PK</text>
+<rect x="1030" y="88" width="288" height="37" fill="#f4f3ff" stroke="#8368bb"/>
+<path d="M1134 88v37 M1279 88v37"/>
+<text x="1038" y="112" text-anchor="start" class="">varchar(255)</text>
+<text x="1142" y="112" text-anchor="start" class="">name</text>
+<rect x="1030" y="125" width="288" height="37" fill="white" stroke="#8368bb"/>
+<path d="M1134 125v37 M1279 125v37"/>
+<text x="1038" y="149" text-anchor="start" class="">int</text>
+<text x="1142" y="149" text-anchor="start" class="">review_count</text>
+<rect x="1030" y="162" width="288" height="37" fill="#f4f3ff" stroke="#8368bb"/>
+<path d="M1134 162v37 M1279 162v37"/>
+<text x="1038" y="186" text-anchor="start" class="">datetime</text>
+<text x="1142" y="186" text-anchor="start" class="">yelping_since</text>
+<rect x="1030" y="199" width="288" height="37" fill="white" stroke="#8368bb"/>
+<path d="M1134 199v37 M1279 199v37"/>
+<text x="1038" y="223" text-anchor="start" class="">int</text>
+<text x="1142" y="223" text-anchor="start" class="">useful</text>
+<rect x="1030" y="236" width="288" height="37" fill="#f4f3ff" stroke="#8368bb"/>
+<path d="M1134 236v37 M1279 236v37"/>
+<text x="1038" y="260" text-anchor="start" class="">int</text>
+<text x="1142" y="260" text-anchor="start" class="">funny</text>
+<rect x="1030" y="273" width="288" height="37" fill="white" stroke="#8368bb"/>
+<path d="M1134 273v37 M1279 273v37"/>
+<text x="1038" y="297" text-anchor="start" class="">int</text>
+<text x="1142" y="297" text-anchor="start" class="">cool</text>
+<rect x="1030" y="310" width="288" height="37" fill="#f4f3ff" stroke="#8368bb"/>
+<path d="M1134 310v37 M1279 310v37"/>
+<text x="1038" y="334" text-anchor="start" class="">text</text>
+<text x="1142" y="334" text-anchor="start" class="">elite</text>
+<rect x="1030" y="347" width="288" height="37" fill="white" stroke="#8368bb"/>
+<path d="M1134 347v37 M1279 347v37"/>
+<text x="1038" y="371" text-anchor="start" class="">longtext</text>
+<text x="1142" y="371" text-anchor="start" class="">friends</text>
+<rect x="1030" y="384" width="288" height="37" fill="#f4f3ff" stroke="#8368bb"/>
+<path d="M1134 384v37 M1279 384v37"/>
+<text x="1038" y="408" text-anchor="start" class="">int</text>
+<text x="1142" y="408" text-anchor="start" class="">fans</text>
+<rect x="1030" y="421" width="288" height="37" fill="white" stroke="#8368bb"/>
+<path d="M1134 421v37 M1279 421v37"/>
+<text x="1038" y="445" text-anchor="start" class="">decimal(3_2)</text>
+<text x="1142" y="445" text-anchor="start" class="">average_stars</text>
+<rect x="1030" y="458" width="288" height="37" fill="#f4f3ff" stroke="#8368bb"/>
+<path d="M1134 458v37 M1279 458v37"/>
+<text x="1038" y="482" text-anchor="start" class="">int</text>
+<text x="1142" y="482" text-anchor="start" class="">compliment_hot</text>
+<rect x="1030" y="495" width="288" height="37" fill="white" stroke="#8368bb"/>
+<path d="M1134 495v37 M1279 495v37"/>
+<text x="1038" y="519" text-anchor="start" class="">int</text>
+<text x="1142" y="519" text-anchor="start" class="">compliment_more</text>
+<rect x="1030" y="532" width="288" height="37" fill="#f4f3ff" stroke="#8368bb"/>
+<path d="M1134 532v37 M1279 532v37"/>
+<text x="1038" y="556" text-anchor="start" class="">int</text>
+<text x="1142" y="556" text-anchor="start" class="">compliment_profile</text>
+<rect x="1030" y="569" width="288" height="37" fill="white" stroke="#8368bb"/>
+<path d="M1134 569v37 M1279 569v37"/>
+<text x="1038" y="593" text-anchor="start" class="">int</text>
+<text x="1142" y="593" text-anchor="start" class="">compliment_cute</text>
+<rect x="1030" y="606" width="288" height="37" fill="#f4f3ff" stroke="#8368bb"/>
+<path d="M1134 606v37 M1279 606v37"/>
+<text x="1038" y="630" text-anchor="start" class="">int</text>
+<text x="1142" y="630" text-anchor="start" class="">compliment_list</text>
+<rect x="1030" y="643" width="288" height="37" fill="white" stroke="#8368bb"/>
+<path d="M1134 643v37 M1279 643v37"/>
+<text x="1038" y="667" text-anchor="start" class="">int</text>
+<text x="1142" y="667" text-anchor="start" class="">compliment_note</text>
+<rect x="1030" y="680" width="288" height="37" fill="#f4f3ff" stroke="#8368bb"/>
+<path d="M1134 680v37 M1279 680v37"/>
+<text x="1038" y="704" text-anchor="start" class="">int</text>
+<text x="1142" y="704" text-anchor="start" class="">compliment_plain</text>
+<rect x="1030" y="717" width="288" height="37" fill="white" stroke="#8368bb"/>
+<path d="M1134 717v37 M1279 717v37"/>
+<text x="1038" y="741" text-anchor="start" class="">int</text>
+<text x="1142" y="741" text-anchor="start" class="">compliment_cool</text>
+<rect x="1030" y="754" width="288" height="37" fill="#f4f3ff" stroke="#8368bb"/>
+<path d="M1134 754v37 M1279 754v37"/>
+<text x="1038" y="778" text-anchor="start" class="">int</text>
+<text x="1142" y="778" text-anchor="start" class="">compliment_funny</text>
+<rect x="1030" y="791" width="288" height="37" fill="white" stroke="#8368bb"/>
+<path d="M1134 791v37 M1279 791v37"/>
+<text x="1038" y="815" text-anchor="start" class="">int</text>
+<text x="1142" y="815" text-anchor="start" class="">compliment_writer</text>
+<rect x="1030" y="828" width="288" height="37" fill="#f4f3ff" stroke="#8368bb"/>
+<path d="M1134 828v37 M1279 828v37"/>
+<text x="1038" y="852" text-anchor="start" class="">int</text>
+<text x="1142" y="852" text-anchor="start" class="">compliment_photos</text>
+<rect x="440" y="310" width="253" height="37" fill="#eceaff" stroke="#8368bb"/>
+<text x="566.5" y="334" text-anchor="middle" class="h">BUSINESS</text>
+<rect x="440" y="347" width="253" height="37" fill="white" stroke="#8368bb"/>
+<path d="M551 347v37 M655 347v37"/>
+<text x="448" y="371" text-anchor="start" class="">varchar(32)</text>
+<text x="559" y="371" text-anchor="start" class="">business_id</text>
+<text x="661" y="371" text-anchor="start" class="">PK</text>
+<rect x="440" y="384" width="253" height="37" fill="#f4f3ff" stroke="#8368bb"/>
+<path d="M551 384v37 M655 384v37"/>
+<text x="448" y="408" text-anchor="start" class="">varchar(255)</text>
+<text x="559" y="408" text-anchor="start" class="">name</text>
+<rect x="440" y="421" width="253" height="37" fill="white" stroke="#8368bb"/>
+<path d="M551 421v37 M655 421v37"/>
+<text x="448" y="445" text-anchor="start" class="">varchar(500)</text>
+<text x="559" y="445" text-anchor="start" class="">address</text>
+<rect x="440" y="458" width="253" height="37" fill="#f4f3ff" stroke="#8368bb"/>
+<path d="M551 458v37 M655 458v37"/>
+<text x="448" y="482" text-anchor="start" class="">varchar(120)</text>
+<text x="559" y="482" text-anchor="start" class="">city</text>
+<rect x="440" y="495" width="253" height="37" fill="white" stroke="#8368bb"/>
+<path d="M551 495v37 M655 495v37"/>
+<text x="448" y="519" text-anchor="start" class="">varchar(20)</text>
+<text x="559" y="519" text-anchor="start" class="">state</text>
+<rect x="440" y="532" width="253" height="37" fill="#f4f3ff" stroke="#8368bb"/>
+<path d="M551 532v37 M655 532v37"/>
+<text x="448" y="556" text-anchor="start" class="">varchar(20)</text>
+<text x="559" y="556" text-anchor="start" class="">postal_code</text>
+<rect x="440" y="569" width="253" height="37" fill="white" stroke="#8368bb"/>
+<path d="M551 569v37 M655 569v37"/>
+<text x="448" y="593" text-anchor="start" class="">decimal(10_7)</text>
+<text x="559" y="593" text-anchor="start" class="">latitude</text>
+<rect x="440" y="606" width="253" height="37" fill="#f4f3ff" stroke="#8368bb"/>
+<path d="M551 606v37 M655 606v37"/>
+<text x="448" y="630" text-anchor="start" class="">decimal(10_7)</text>
+<text x="559" y="630" text-anchor="start" class="">longitude</text>
+<rect x="440" y="643" width="253" height="37" fill="white" stroke="#8368bb"/>
+<path d="M551 643v37 M655 643v37"/>
+<text x="448" y="667" text-anchor="start" class="">decimal(2_1)</text>
+<text x="559" y="667" text-anchor="start" class="">stars</text>
+<rect x="440" y="680" width="253" height="37" fill="#f4f3ff" stroke="#8368bb"/>
+<path d="M551 680v37 M655 680v37"/>
+<text x="448" y="704" text-anchor="start" class="">int</text>
+<text x="559" y="704" text-anchor="start" class="">review_count</text>
+<rect x="440" y="717" width="253" height="37" fill="white" stroke="#8368bb"/>
+<path d="M551 717v37 M655 717v37"/>
+<text x="448" y="741" text-anchor="start" class="">tinyint</text>
+<text x="559" y="741" text-anchor="start" class="">is_open</text>
+<rect x="440" y="754" width="253" height="37" fill="#f4f3ff" stroke="#8368bb"/>
+<path d="M551 754v37 M655 754v37"/>
+<text x="448" y="778" text-anchor="start" class="">json</text>
+<text x="559" y="778" text-anchor="start" class="">attributes</text>
+<rect x="440" y="791" width="253" height="37" fill="white" stroke="#8368bb"/>
+<path d="M551 791v37 M655 791v37"/>
+<text x="448" y="815" text-anchor="start" class="">text</text>
+<text x="559" y="815" text-anchor="start" class="">categories</text>
+<rect x="440" y="828" width="253" height="37" fill="#f4f3ff" stroke="#8368bb"/>
+<path d="M551 828v37 M655 828v37"/>
+<text x="448" y="852" text-anchor="start" class="">json</text>
+<text x="559" y="852" text-anchor="start" class="">hours</text>
+<rect x="21" y="985" width="257" height="37" fill="#eceaff" stroke="#8368bb"/>
+<text x="149.5" y="1009" text-anchor="middle" class="h">BUSINESS_CATEGORY</text>
+<rect x="21" y="1022" width="257" height="37" fill="white" stroke="#8368bb"/>
+<path d="M126 1022v37 M218 1022v37"/>
+<text x="29" y="1046" text-anchor="start" class="">varchar(32)</text>
+<text x="134" y="1046" text-anchor="start" class="">business_id</text>
+<text x="224" y="1046" text-anchor="start" class="">PK,FK</text>
+<rect x="21" y="1059" width="257" height="37" fill="#f4f3ff" stroke="#8368bb"/>
+<path d="M126 1059v37 M218 1059v37"/>
+<text x="29" y="1083" text-anchor="start" class="">varchar(255)</text>
+<text x="134" y="1083" text-anchor="start" class="">category</text>
+<text x="224" y="1083" text-anchor="start" class="">PK</text>
+<rect x="301" y="985" width="277" height="37" fill="#eceaff" stroke="#8368bb"/>
+<text x="439.5" y="1009" text-anchor="middle" class="h">CHECKIN</text>
+<rect x="301" y="1022" width="277" height="37" fill="white" stroke="#8368bb"/>
+<path d="M401 1022v37 M518 1022v37"/>
+<text x="309" y="1046" text-anchor="start" class="">varchar(32)</text>
+<text x="409" y="1046" text-anchor="start" class="">business_id</text>
+<text x="524" y="1046" text-anchor="start" class="">PK,FK</text>
+<rect x="301" y="1059" width="277" height="37" fill="#f4f3ff" stroke="#8368bb"/>
+<path d="M401 1059v37 M518 1059v37"/>
+<text x="309" y="1083" text-anchor="start" class="">longtext</text>
+<text x="409" y="1083" text-anchor="start" class="">checkin_dates</text>
+<rect x="595" y="985" width="230" height="37" fill="#eceaff" stroke="#8368bb"/>
+<text x="710.0" y="1009" text-anchor="middle" class="h">REVIEW</text>
+<rect x="595" y="1022" width="230" height="37" fill="white" stroke="#8368bb"/>
+<path d="M695 1022v37 M787 1022v37"/>
+<text x="603" y="1046" text-anchor="start" class="">varchar(32)</text>
+<text x="703" y="1046" text-anchor="start" class="">review_id</text>
+<text x="793" y="1046" text-anchor="start" class="">PK</text>
+<rect x="595" y="1059" width="230" height="37" fill="#f4f3ff" stroke="#8368bb"/>
+<path d="M695 1059v37 M787 1059v37"/>
+<text x="603" y="1083" text-anchor="start" class="">varchar(32)</text>
+<text x="703" y="1083" text-anchor="start" class="">user_id</text>
+<text x="793" y="1083" text-anchor="start" class="">FK</text>
+<rect x="595" y="1096" width="230" height="37" fill="white" stroke="#8368bb"/>
+<path d="M695 1096v37 M787 1096v37"/>
+<text x="603" y="1120" text-anchor="start" class="">varchar(32)</text>
+<text x="703" y="1120" text-anchor="start" class="">business_id</text>
+<text x="793" y="1120" text-anchor="start" class="">FK</text>
+<rect x="595" y="1133" width="230" height="37" fill="#f4f3ff" stroke="#8368bb"/>
+<path d="M695 1133v37 M787 1133v37"/>
+<text x="603" y="1157" text-anchor="start" class="">tinyint</text>
+<text x="703" y="1157" text-anchor="start" class="">stars</text>
+<rect x="595" y="1170" width="230" height="37" fill="white" stroke="#8368bb"/>
+<path d="M695 1170v37 M787 1170v37"/>
+<text x="603" y="1194" text-anchor="start" class="">int</text>
+<text x="703" y="1194" text-anchor="start" class="">useful</text>
+<rect x="595" y="1207" width="230" height="37" fill="#f4f3ff" stroke="#8368bb"/>
+<path d="M695 1207v37 M787 1207v37"/>
+<text x="603" y="1231" text-anchor="start" class="">int</text>
+<text x="703" y="1231" text-anchor="start" class="">funny</text>
+<rect x="595" y="1244" width="230" height="37" fill="white" stroke="#8368bb"/>
+<path d="M695 1244v37 M787 1244v37"/>
+<text x="603" y="1268" text-anchor="start" class="">int</text>
+<text x="703" y="1268" text-anchor="start" class="">cool</text>
+<rect x="595" y="1281" width="230" height="37" fill="#f4f3ff" stroke="#8368bb"/>
+<path d="M695 1281v37 M787 1281v37"/>
+<text x="603" y="1305" text-anchor="start" class="">longtext</text>
+<text x="703" y="1305" text-anchor="start" class="">text</text>
+<rect x="595" y="1318" width="230" height="37" fill="white" stroke="#8368bb"/>
+<path d="M695 1318v37 M787 1318v37"/>
+<text x="603" y="1342" text-anchor="start" class="">datetime</text>
+<text x="703" y="1342" text-anchor="start" class="">date</text>
+<rect x="842" y="985" width="321" height="37" fill="#eceaff" stroke="#8368bb"/>
+<text x="1002.5" y="1009" text-anchor="middle" class="h">RECOMMENDATION</text>
+<rect x="842" y="1022" width="321" height="37" fill="white" stroke="#8368bb"/>
+<path d="M942 1022v37 M1125 1022v37"/>
+<text x="850" y="1046" text-anchor="start" class="">bigint</text>
+<text x="950" y="1046" text-anchor="start" class="">recommendation_id</text>
+<text x="1131" y="1046" text-anchor="start" class="">PK</text>
+<rect x="842" y="1059" width="321" height="37" fill="#f4f3ff" stroke="#8368bb"/>
+<path d="M942 1059v37 M1125 1059v37"/>
+<text x="850" y="1083" text-anchor="start" class="">varchar(32)</text>
+<text x="950" y="1083" text-anchor="start" class="">user_id</text>
+<text x="1131" y="1083" text-anchor="start" class="">FK</text>
+<rect x="842" y="1096" width="321" height="37" fill="white" stroke="#8368bb"/>
+<path d="M942 1096v37 M1125 1096v37"/>
+<text x="850" y="1120" text-anchor="start" class="">varchar(32)</text>
+<text x="950" y="1120" text-anchor="start" class="">business_id</text>
+<text x="1131" y="1120" text-anchor="start" class="">FK</text>
+<rect x="842" y="1133" width="321" height="37" fill="#f4f3ff" stroke="#8368bb"/>
+<path d="M942 1133v37 M1125 1133v37"/>
+<text x="850" y="1157" text-anchor="start" class="">float</text>
+<text x="950" y="1157" text-anchor="start" class="">recommendation_score</text>
+<rect x="842" y="1170" width="321" height="37" fill="white" stroke="#8368bb"/>
+<path d="M942 1170v37 M1125 1170v37"/>
+<text x="850" y="1194" text-anchor="start" class="">varchar(100)</text>
+<text x="950" y="1194" text-anchor="start" class="">algorithm</text>
+<rect x="842" y="1207" width="321" height="37" fill="#f4f3ff" stroke="#8368bb"/>
+<path d="M942 1207v37 M1125 1207v37"/>
+<text x="850" y="1231" text-anchor="start" class="">int</text>
+<text x="950" y="1231" text-anchor="start" class="">rank_position</text>
+<rect x="842" y="1244" width="321" height="37" fill="white" stroke="#8368bb"/>
+<path d="M942 1244v37 M1125 1244v37"/>
+<text x="850" y="1268" text-anchor="start" class="">datetime</text>
+<text x="950" y="1268" text-anchor="start" class="">created_at</text>
+<rect x="1180" y="985" width="260" height="37" fill="#eceaff" stroke="#8368bb"/>
+<text x="1310.0" y="1009" text-anchor="middle" class="h">USER_FRIEND</text>
+<rect x="1180" y="1022" width="260" height="37" fill="white" stroke="#8368bb"/>
+<path d="M1282 1022v37 M1380 1022v37"/>
+<text x="1188" y="1046" text-anchor="start" class="">varchar(32)</text>
+<text x="1290" y="1046" text-anchor="start" class="">user_id</text>
+<text x="1386" y="1046" text-anchor="start" class="">PK,FK</text>
+<rect x="1180" y="1059" width="260" height="37" fill="#f4f3ff" stroke="#8368bb"/>
+<path d="M1282 1059v37 M1380 1059v37"/>
+<text x="1188" y="1083" text-anchor="start" class="">varchar(32)</text>
+<text x="1290" y="1083" text-anchor="start" class="">friend_id</text>
+<text x="1386" y="1083" text-anchor="start" class="">PK,FK</text>
+<path d="M495 865V884H157V985 M488 871h14 M488 877h14"/>
+<circle cx="157" cy="964" r="5.5" fill="white" stroke="#333"/>
+<path d="M149 985L157 971L165 985"/>
+<rect x="117" y="930" width="80" height="23" fill="white"/>
+<text x="157" y="946" text-anchor="middle" class="">has</text>
+<path d="M542 865V904H445V985 M535 871h14 M535 877h14"/>
+<circle cx="445" cy="964" r="5.5" fill="white" stroke="#333"/>
+<path d="M437 977h16"/>
+<rect x="405" y="930" width="80" height="23" fill="white"/>
+<text x="445" y="946" text-anchor="middle" class="">has</text>
+<path d="M589 865V900H686V985 M582 871h14 M582 877h14"/>
+<circle cx="686" cy="964" r="5.5" fill="white" stroke="#333"/>
+<path d="M678 985L686 971L694 985"/>
+<rect x="646" y="930" width="80" height="23" fill="white"/>
+<text x="686" y="946" text-anchor="middle" class="">receives</text>
+<path d="M636 865V889H968V985 M629 871h14 M629 877h14"/>
+<circle cx="968" cy="964" r="5.5" fill="white" stroke="#333"/>
+<path d="M960 985L968 971L976 985"/>
+<rect x="928" y="930" width="80" height="23" fill="white"/>
+<text x="968" y="946" text-anchor="middle" class="">appears_in</text>
+<path d="M1092 865V916H754V985 M1085 871h14 M1085 877h14"/>
+<circle cx="754" cy="964" r="5.5" fill="white" stroke="#333"/>
+<path d="M746 985L754 971L762 985"/>
+<rect x="714" y="930" width="80" height="23" fill="white"/>
+<text x="754" y="946" text-anchor="middle" class="">writes</text>
+<path d="M1145 865V927H1064V985 M1138 871h14 M1138 877h14"/>
+<circle cx="1064" cy="964" r="5.5" fill="white" stroke="#333"/>
+<path d="M1056 985L1064 971L1072 985"/>
+<rect x="1024" y="930" width="80" height="23" fill="white"/>
+<text x="1064" y="946" text-anchor="middle" class="">receives</text>
+<path d="M1199 865V899H1280V985 M1192 871h14 M1192 877h14"/>
+<circle cx="1280" cy="964" r="5.5" fill="white" stroke="#333"/>
+<path d="M1272 985L1280 971L1288 985"/>
+<rect x="1240" y="930" width="80" height="23" fill="white"/>
+<text x="1280" y="946" text-anchor="middle" class="">source</text>
+<path d="M1252 865V883H1350V985 M1245 871h14 M1245 877h14"/>
+<circle cx="1350" cy="964" r="5.5" fill="white" stroke="#333"/>
+<path d="M1342 985L1350 971L1358 985"/>
+<rect x="1310" y="930" width="80" height="23" fill="white"/>
+<text x="1350" y="946" text-anchor="middle" class="">friend</text>
+</svg>
