@@ -4,6 +4,12 @@ Database course project by Yi Hou and Mengyang Yi. The project uses the Yelp Aca
 
 ## Start here
 
+Open the [final report](Yi%20Hou%20Mengyang%20Yi.pdf), [offline recommendation demo](recommendation/exports/demo.html) or [five screenshots](recommendation/exports/screenshots/) without a database. Download the HTML file and open it locally to expand the ratings behind a prediction.
+
+The live check on MySQL 26.7.0 matched the archived counts of 6,990,247 reviews, 150,346 businesses and 663,357 category links. The demonstration user had 2,199 reviewed businesses and 21,441 neighbors. The ten business IDs matched [the ranking](recommendation/exports/top10.csv) in order. All 322 BI rows matched the 26.10.0 benchmark by value and position.
+
+The report identifies the [100-user batch experiment](recommendation/exports/previous_numpy_run/metrics.csv) separately. A fresh run of the current SQL evaluator remains outstanding.
+
 Run [recommendations](recommendation/README.md) on the cleaned `yelp_project` database. Open [BI tables](business_intelligence/results/tables.md) offline. See [the user guide](USER_GUIDE.md) for the demo, full import, staging steps and benchmark. [Sources and disclosures](SOURCES.md) covers data, software and AI assistance. The annotated schema is in [Create database1](Create%20database1).
 
 ## Data Source

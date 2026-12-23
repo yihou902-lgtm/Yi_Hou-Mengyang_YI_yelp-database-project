@@ -1,6 +1,12 @@
 # Mengyang Yi | Personalized recommendations
 
-All recommendation commands use the cleaned `yelp_project` database shared with BI. The historical files under `results/` and the original PDF describe an earlier experiment. Generate current outputs under `exports/`.
+Open the [offline demo](exports/demo.html) after downloading it, or see the [screenshots](exports/screenshots/) and [final report](../Yi%20Hou%20Mengyang%20Yi.pdf). Live commands use the same cleaned `yelp_project` tables as BI. The files under `results/`, `Phase2_Mengyang_Yi.md` and `output/pdf/` document an earlier 300,000-review experiment.
+
+## Reading the example
+
+The demonstration user reviewed 2,199 distinct businesses and shared at least three with each of 21,441 eligible neighbors. All 187 votes behind the [top ten](exports/top10.csv) were five stars. The first two businesses tied with 27 supporters each, so business ID determined their order. Expand a row to inspect its [ratings and weights](exports/explanations.csv). The second list restricts results to Philadelphia restaurants and starts with Fresh Donuts.
+
+The live check reproduced the ten IDs in order and passed `verify.py`. Allow about one to two minutes per search on the tested machine.
 
 ## Run from the project root
 
@@ -28,7 +34,7 @@ WHERE user_id='_BcWyKQL16ndpBdggh2kNA' AND algorithm='yi_user_cosine_v1'
 ORDER BY rank_position;
 ```
 
-For a new evaluation run `python3 evaluation.py --size 100 --out exports`. Use --user to change the example user. The cohort is chosen separately. Empty predicted cells indicate insufficient support. The full database can take longer and produce different results. The named SQL sections are parameterized by recommender.py and evaluation.py and should be executed through Python.
+For a new evaluation run `python3 evaluation.py --size 100 --out exports/sql_run`. Use --user to change the example user. The cohort is chosen separately. Empty predicted cells indicate insufficient support. The full database can take longer and produce different results. The named SQL sections are parameterized by recommender.py and evaluation.py and should be executed through Python.
 
 ## Preview live recommendations
 
@@ -43,4 +49,4 @@ The check compares the three table counts with the BI validation CSV (6,990,247 
 
 Run `python3 verify.py` for read-only ranking and filter checks. Run `python3 app.py --export` to create `exports/demo.html`. Evaluation size controls the test cohort only. Similarity and scoring use all eligible reviews in the cleaned database.
 
-For each test user, MySQL computes neighbors and scores using the same queries as the live application. Python records the held-out predictions and summarizes coverage and error. The archived files in `exports/previous_numpy_run/` came from a separate batch evaluation.
+For each test user, MySQL computes neighbors and scores using the same queries as the live application. Python records the held-out predictions and summarizes coverage and error. The archived [trials](exports/previous_numpy_run/trials.csv) and [metrics](exports/previous_numpy_run/metrics.csv) came from a separate NumPy run on the cleaned database. All 100 users received ten results. The hidden business received a prediction in 94 cases, with mean absolute error of 0.659 stars on those cases. A scored business may fall outside the top ten. A new 100-user run of the SQL evaluator is still pending.
