@@ -1,11 +1,10 @@
-"""Integration tests on the isolated prefix database only."""
+"""Read-only integration checks against the cleaned project database."""
 from math import isclose
 from database import connect
-from recommender import ALGORITHM, DEMO, query, recommend, save_snapshot
+from recommender import DEMO, query, recommend
 
 with connect() as db, db.cursor() as cur:
-    if db.database != 'yi_yelp_sample':
-        raise SystemExit('Use only the disposable yi_yelp_sample database')
+    db.start_transaction(readonly=True)
     history = query(db, 'history', uid=DEMO)
     neighbors, items, votes = recommend(db, DEMO)
     assert len(items) == 10 and min(n['shared'] for n in neighbors) >= 3
@@ -17,26 +16,18 @@ with connect() as db, db.cursor() as cur:
         assert isclose(item['predicted'], sum(v['rating']*v['similarity'] for v in vs)
                        / sum(v['similarity'] for v in vs))
     for city, category in [('Philadelphia',''), ('','Restaurants'), ('Philadelphia','Restaurants')]:
+        print("Checking filters", city, category, flush=True)
         _, subset, _ = recommend(db, DEMO, city, category)
-        assert subset and all((not city or r['city']==city) and
-                              (not category or category in r['categories']) for r in subset)
+        assert subset
+        for item in subset:
+            assert not city or item['city'] == city
+            if category:
+                cur.execute('SELECT 1 FROM business_category WHERE business_id=%s AND category=%s',
+                            (item['business_id'], category))
+                assert cur.fetchone()
     assert not recommend(db, 'missing')[1]
-    # Compare the software holdout with physically removing the same rows and rolling back.
     hidden = history[0]['business_id']
-    test_neighbors, test_items, _ = recommend(db, DEMO, hidden=hidden)
-    try:
-        cur.execute('DELETE FROM review WHERE user_id=%s AND business_id=%s', (DEMO,hidden))
-        baseline, top, _ = recommend(db, DEMO)
-        assert baseline == test_neighbors and top == test_items[:10]
-    finally:
-        db.rollback()
-    save_snapshot(db, DEMO, items)
-    save_snapshot(db, DEMO, subset)
-    cur.execute('SELECT business_id,CAST(recommendation_score AS DOUBLE),rank_position FROM recommendation '
-                'WHERE user_id=%s AND algorithm=%s ORDER BY rank_position', (DEMO, ALGORITHM))
-    saved = cur.fetchall()
-    assert len(saved)==len(subset)
-    assert all(b==r['business_id'] and isclose(s*5,r['predicted'],abs_tol=1e-6)
-               and p==r['position_no'] for (b,s,p),r in zip(saved,subset)), (saved, [r["predicted"] for r in subset])
-    save_snapshot(db, DEMO, items)
-    print('PASS: exclusion, ranking, explanations, filters, cold start, holdout, snapshot replacement')
+    _, candidates, _ = recommend(db, DEMO, hidden=hidden)
+    seen = {r['business_id'] for r in history} - {hidden}
+    assert seen.isdisjoint(r['business_id'] for r in candidates)
+    print('PASS: exclusion, ranking, explanations, filters, cold start, holdout exclusion')

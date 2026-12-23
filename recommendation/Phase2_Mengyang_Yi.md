@@ -1,5 +1,7 @@
 # Explainable business recommendations
 
+> **Data update.** The current recommendation code uses the cleaned yelp_project tables shared with BI. The recommendation figures, rankings, metrics and screenshots below document the earlier 300,000-review experiment. See recommendation/README.md for current commands.
+
 ## From review history to a ranked list
 
 A Yelp user can enter an ID and optionally restrict results by city, category or both. The system ranks up to ten previously unreviewed businesses. Expanding a result shows every contributing reviewer, that reviewer's similarity to the target user and their rating of the business.

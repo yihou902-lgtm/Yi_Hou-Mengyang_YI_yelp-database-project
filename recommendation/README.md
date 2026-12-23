@@ -1,6 +1,6 @@
 # Mengyang Yi | Personalized recommendations
 
-Open **results/demo.html** locally for a ready-to-view example. Expand a business to see the neighbors, weights and ratings. The second list applies both filters. The offline file contains fixed results. For other users and saving, run the MySQL application.
+All recommendation commands use the cleaned `yelp_project` database shared with BI. The historical files under `results/` and the original PDF describe an earlier experiment. Generate current outputs under `exports/`.
 
 ## Run from the project root
 
@@ -30,17 +30,17 @@ ORDER BY rank_position;
 
 For a new evaluation run `python3 evaluation.py --size 100 --out exports`. Use --user to change the example user. The cohort is chosen separately. Empty predicted cells indicate insufficient support. The full database can take longer and produce different results. The named SQL sections are parameterized by recommender.py and evaluation.py and should be executed through Python.
 
-## Reproduce the included sample
+## Preview live recommendations
 
-Use a local MySQL account with CREATE DATABASE permission. Keep **Create database1** and **yelp_paths.py** in the project root. Place the original Yelp business and review JSON files under **../archive/** or set **YELP_DATA_DIR**. You can also run `python3 load_sample.py --data-dir "/path/to/Yelp Data"`. Add `--check` to test paths without creating a database. The importer creates a new database and stops if that name already exists. It populates the fields needed by this module, including user IDs from reviews. No profile or review text is required.
+From this directory, run the following commands against the existing MySQL database. Both commands are read-only. No Yelp JSON files or separate sample database are needed.
 
 ```sh
-python3 load_sample.py
-export MYSQL_DATABASE=yi_yelp_sample
-python3 verify.py
-python3 evaluation.py --size 100 --out exports
-python3 app.py --export
-python3 app.py
+python3 load_sample.py --check
+python3 load_sample.py --user _BcWyKQL16ndpBdggh2kNA
 ```
 
-Run verify.py only on the disposable sample. It temporarily removes one user-business pair and rolls back, then exercises snapshot replacement for the demo user. The --export option regenerates results/demo.html. The bundled CSVs provide the active cohort trials, aggregate metrics, example history, neighbors, top ten and individual votes. Keep Yelp data within the permitted course workflow.
+The check compares the three table counts with the BI validation CSV (6,990,247 reviews, 150,346 businesses and 663,357 category links). Matching counts alone cannot verify individual records. Omit `--user` to preview the default demo user.
+
+Run `python3 verify.py` for read-only ranking and filter checks. Run `python3 app.py --export` to create `exports/demo.html`. Evaluation size controls the test cohort only. Similarity and scoring use all eligible reviews in the cleaned database.
+
+For each test user, MySQL computes neighbors and scores using the same queries as the live application. Python records the held-out predictions and summarizes coverage and error. The archived files in `exports/previous_numpy_run/` came from a separate batch evaluation.

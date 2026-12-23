@@ -1,5 +1,0 @@
-query,optimized_seconds,rows,baseline_seconds,ordered_match
-q5,48.695,100,133.808,yes
-q6,35.114,84,45.457,yes
-q7,26.753,38,30.152,yes
-q8,17.96,100,43.432,yes

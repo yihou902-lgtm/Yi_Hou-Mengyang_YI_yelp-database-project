@@ -1,5 +1,7 @@
 # Yelp Business Intelligence and Personalized Recommendation System
 
+> **Data update.** The current recommendation code uses the cleaned yelp_project tables shared with BI. The recommendation figures, rankings, metrics and screenshots below document the earlier 300,000-review experiment. See recommendation/README.md for current commands.
+
 Final Project, Phase II
 
 Johns Hopkins University · Databases
@@ -15,7 +17,7 @@ We use Yelp reviews to help individuals discover businesses and to compare local
 
 ### How to view the results
 
-Extract the project folder. Open recommendation/results/demo.html in a browser to compare recommendations and inspect individual votes. Open business_intelligence/results/tables.md for the four business analyses. Both work offline.
+Extract the project folder. Run `python3 recommendation/app.py --export` and open recommendation/exports/demo.html in a browser to compare recommendations and inspect individual votes. Open business_intelligence/results/tables.md for the four business analyses. Both work offline.
 
 ### Contents
 
@@ -48,14 +50,13 @@ We obtained the Yelp Academic Dataset through Kaggle (see Section 10). The scrip
 
 ### Table 1. Data used for the two analyses
 
-| Measure | Recommendation sample | Business intelligence |
-| --- | --- | --- |
-| Reviews | 300,000 | 6,990,247 |
-| Businesses | 12,451 | 150,346 |
-| Scope | First records in file order | Full imported review table |
-| Category preparation | Split and deduplicate labels | Match the category vocabulary |
+| Measure | Shared cleaned database |
+| --- | --- |
+| Reviews | 6,990,247 |
+| Businesses | 150,346 |
+| Category links | 663,357 |
 
-The sample loader creates a separate database, yi_yelp_sample, containing 201,703 user IDs. The BI database, yelp_project, contains 663,357 category links. Its review dates range from February 16, 2005 to January 19, 2022. No ratings were outside 1–5, no dates were missing, and all review and category business IDs resolved. The source log reports 6,990,280 raw reviews and 33 unmatched records, accounting for the difference in counts.
+Both modules use yelp_project. The BI validation records these counts. Its review dates range from February 16, 2005 to January 19, 2022. No ratings were outside 1–5, no dates were missing, and all review and category business IDs resolved. The source log reports 6,990,280 raw reviews and 33 unmatched records, accounting for the difference in counts.
 
 The two modules use different units of analysis. For recommendations, repeated ratings by one person at one business become one vote. For market analysis, each review contributes to the measured volume. For example, Buendia Breakfast & Lunch Cafe has 22 reviews in its profile and 23 in the review table. We used the 23 individual records for both the count and the mean. The reason for the discrepancy is unknown.
 
@@ -80,17 +81,16 @@ Open the two files listed on the cover. In the demo, expand a business to see it
 
 ### Live recommendation demo
 
-Run the commands below from the extracted project root on macOS or Linux with Python 3.10+ and a local MySQL installation. Place the Yelp business and review JSON files in archive/ or set YELP_DATA_DIR. The loader requires permission to create a new database. Skip the loader if yi_yelp_sample already exists. Enter the database password at the terminal prompt.
+Run the commands below from the extracted project root on macOS or Linux with Python 3.10+ and a local MySQL installation. Use the populated, cleaned yelp_project database. Enter the database password at the terminal prompt.
 
 ```sh
 python3 -m pip install -r recommendation/requirements.txt
 python3 recommendation/load_sample.py --check
 python3 recommendation/load_sample.py
-export MYSQL_DATABASE=yi_yelp_sample
 python3 recommendation/app.py
 ```
 
-Open the printed address, normally http://127.0.0.1:8765/. Choose Find picks, expand a business, then try Philadelphia and Restaurants. Use Replace saved list only to overwrite the current snapshot. Stop the server with Ctrl+C. Run python3 recommendation/evaluation.py --size 100 --out exports to reproduce the evaluation.
+Open the printed address, normally http://127.0.0.1:8765/. Choose Find picks, expand a business, then try Philadelphia and Restaurants. Use Replace saved list only to overwrite the current snapshot. Stop the server with Ctrl+C. Run python3 recommendation/evaluation.py --size 100 to evaluate against the cleaned database.
 
 ### BI reports
 
@@ -128,9 +128,9 @@ An EXISTS check applies the requested category without duplicating votes. The qu
 
 Browsing leaves the database unchanged. On an explicit save, the application locks the user row with SELECT FOR UPDATE and replaces that user’s previous yi_user_cosine_v1 list in one transaction. It divides predicted stars by five to satisfy the table’s score constraint. An error rolls back the replacement. Saving an empty list clears the previous results for this algorithm.
 
-The implementation is in recommendation/recommender.py and recommendation/app.py. The sample verification script checks ranking, filtering, explanation arithmetic, exclusion and snapshot replacement.
+The implementation is in recommendation/recommender.py and recommendation/app.py. The read-only verification script checks ranking, filtering, explanation arithmetic and exclusion.
 
-### 5.2 Recommendation results and evaluation
+### 5.2 Historical recommendation results and evaluation (300,000-review subset)
 
 ### Table 2. Unrestricted recommendations for the demonstration user
 
@@ -353,7 +353,7 @@ The largest observed saving was 85.113 seconds for Q5. Q7 illustrates why early 
 
 ## 7. Project Outputs and Screenshots
 
-### Recommendation outputs
+### Historical recommendation outputs (300,000-review subset)
 
 All 100 active users received at least one recommendation. The model scored the specific hidden business for 44 users, with a mean absolute error of 0.715 stars on those 44 predictions. The files below are in recommendation/results/. Appendix A, R1–R5 (pp. 14–18), shows the search, ranking, explanation, filters and saved list. Images are in recommendation/results/screenshots/.
 
@@ -429,12 +429,12 @@ The complete SQL and Python files are in the project directory. The excerpts in 
 
 | File under recommendation/ | Purpose |
 | --- | --- |
-| load_sample.py, database.py | Create the sample and connect to MySQL |
+| load_sample.py, database.py | Check the cleaned tables and connect to MySQL |
 | recommendation_queries.sql | History, neighbor selection, ranking and storage SQL |
 | recommendation_ddl.sql | Reference definition of the recommendation table |
 | recommender.py | Bind SQL parameters and save a ranked list atomically |
 | app.py | Run the local recommendation interface |
-| evaluation.py, verify.py | Evaluate holdouts and check behavior on the sample |
+| evaluation.py, verify.py | Evaluate holdouts and check behavior on the cleaned database |
 | results/demo.html | Inspect the archived example offline |
 
 ### Business intelligence code
@@ -453,31 +453,31 @@ The complete SQL and Python files are in the project directory. The excerpts in 
 
 Each module has its own README.md and requirements.txt. USER_GUIDE.md covers setup and execution. SOURCES.md documents the data, software and assistance used.
 
-## Appendix A. Recommendation output R1
+## Appendix A. Historical recommendation output R1
 
 Search by user ID with optional city and category filters.
 
 ![Recommendation output R1](recommendation/results/screenshots/01-search.jpg)
 
-## Appendix A. Recommendation output R2
+## Appendix A. Historical recommendation output R2
 
 The unrestricted ranking shows the predicted rating and number of supporters.
 
 ![Recommendation output R2](recommendation/results/screenshots/02-ranking.jpg)
 
-## Appendix A. Recommendation output R3
+## Appendix A. Historical recommendation output R3
 
 The expanded result lists the four votes behind the 5.00 prediction.
 
 ![Recommendation output R3](recommendation/results/screenshots/03-explanation.jpg)
 
-## Appendix A. Recommendation output R4
+## Appendix A. Historical recommendation output R4
 
 The Philadelphia restaurant filter moves Heirloom from sixth to first.
 
 ![Recommendation output R4](recommendation/results/screenshots/04-filter.jpg)
 
-## Appendix A. Recommendation output R5
+## Appendix A. Historical recommendation output R5
 
 The saved list contains ten entries. Capofitto ranks tenth with 4.67 stars.
 

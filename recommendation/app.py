@@ -69,7 +69,7 @@ def render(db, uid, city='', category='', save=False, offline=False):
     neighbors, items, votes = recommend(db, uid, city, category)
     page = HEADER
     if offline:
-        page += f'<p>Yelp sample · 300,000 reviews · User <code>{fmt(uid)}</code></p>'
+        page += f'<p>Cleaned Yelp data · {fmt(db.database)} · User <code>{fmt(uid)}</code></p>'
     else:
         page += search_form(uid, city, category)
     page += f"""<div class="stats"><div><b>{len(history)}</b>Reviewed businesses</div>
@@ -96,7 +96,7 @@ def render(db, uid, city='', category='', save=False, offline=False):
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         port = self.server.server_port
-        if self.path not in ('/', '/demo.html') or self.headers.get('Host') not in (f'127.0.0.1:{port}', f'localhost:{port}'):
+        if self.path != '/' or self.headers.get('Host') not in (f'127.0.0.1:{port}', f'localhost:{port}'):
             return self.send_error(404)
         form = {}
         if self.command=='POST':
@@ -106,12 +106,10 @@ class Handler(BaseHTTPRequestHandler):
             form = {k:v[0].strip() for k,v in parse_qs(self.rfile.read(n).decode(),keep_blank_values=True).items()}
             if form.get('token')!=TOKEN or not form.get('uid'):
                 return self.send_error(403)
-        if self.path == '/demo.html' and self.command == 'GET':
-            body = Path(__file__).with_name('results').joinpath('demo.html').read_bytes()
-        elif self.command == 'GET':
+        if self.command == 'GET':
             body = (HEADER + search_form(DEMO, '', '') +
                     '<p>Choose Find picks to query MySQL. Large review histories can take a while.</p>'
-                    '<p><a href="/demo.html">View the offline sample instantly</a></p></body></html>').encode()
+                    '</body></html>').encode()
         else:
             try:
                 with connect() as db:
@@ -144,10 +142,11 @@ def local_server():
 if __name__ == '__main__':
     with connect() as db:
         if '--export' in sys.argv:
-            if db.database != 'yi_yelp_sample':
-                raise SystemExit('Use the yi_yelp_sample database for the labeled sample export')
-            Path('results').mkdir(exist_ok=True)
-            Path('results/demo.html').write_text(render(db,DEMO,offline=True),encoding='utf8')
+            db.start_transaction(readonly=True)
+            output = Path(__file__).with_name('exports') / 'demo.html'
+            output.parent.mkdir(exist_ok=True)
+            output.write_text(render(db, DEMO, offline=True), encoding='utf8')
+            print(output)
             sys.exit()
     with local_server() as server:
         print(f'Open http://127.0.0.1:{server.server_port}/  ·  Ctrl+C to stop')

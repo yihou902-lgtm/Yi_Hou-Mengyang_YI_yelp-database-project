@@ -14,7 +14,7 @@ OpenAI Codex assisted with recommendation code, SQL adaptation, import paths, te
 The team obtained the Yelp Academic Dataset through Kaggle. The archive includes business, user, review and check-in JSON files and the accompanying Yelp Dataset Terms of Use. The category builder uses the included yelp_official_categories.csv vocabulary. It flags unmatched labels for inspection.
     https://www.kaggle.com/datasets/yelp-dataset/yelp-dataset/data
     archive/Dataset_User_Agreement.pdf
-The raw review file has 6,990,280 records. The stored BI run includes 6,990,247 reviews. The 33-record difference matches the number of entries in archive/review_unmatched_20261222.csv. The recommendation experiment uses only the first 300,000 reviews.
+The raw review file has 6,990,280 records. The stored BI run includes 6,990,247 reviews. The 33-record difference matches the number of entries in archive/review_unmatched_20261222.csv. Recommendations and BI use the same cleaned yelp_project tables. The archived recommendation/results/ files came from an earlier 300,000-review experiment.
 
 ## Schema reference
 Create database1 contains the executable DDL for seven tables. The comments give an illustrative value for each of the 58 columns. The schema appendix reproduces these definitions. The examples describe field formats and do not insert data.

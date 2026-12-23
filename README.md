@@ -4,7 +4,7 @@ Database course project by Yi Hou and Mengyang Yi. The project uses the Yelp Aca
 
 ## Start here
 
-Open [the offline demo](recommendation/results/demo.html) and [BI tables](business_intelligence/results/tables.md) without a database. See [the user guide](USER_GUIDE.md) for the sample, full import, staging steps and benchmark. [Sources and disclosures](SOURCES.md) covers data, software and AI assistance. The annotated schema is in [Create database1](Create%20database1).
+Run [recommendations](recommendation/README.md) on the cleaned `yelp_project` database. Open [BI tables](business_intelligence/results/tables.md) offline. See [the user guide](USER_GUIDE.md) for the demo, full import, staging steps and benchmark. [Sources and disclosures](SOURCES.md) covers data, software and AI assistance. The annotated schema is in [Create database1](Create%20database1).
 
 ## Data Source
 
@@ -70,7 +70,7 @@ python import_checkin.py --file "../Yelp Data/checkins.json" --check
 
 ### Choose a database
 
-For a quick [recommendation demo](recommendation/README.md), only business and review JSON files are needed. Run `python recommendation/load_sample.py` once to create a separate `yi_yelp_sample` database. The loader stops if the database already exists.
+For the [recommendation demo](recommendation/README.md), run `python3 recommendation/load_sample.py --check` against your populated MySQL database, then start `python3 recommendation/app.py`. Both default to `yelp_project`.
 
 For the full dataset, first run the SQL in `Create database1` on a fresh local MySQL server using Workbench or the MySQL client. The full import uses `yelp_project` and defaults to local MySQL root. Run the following in order, entering your MySQL password when prompted.
 
