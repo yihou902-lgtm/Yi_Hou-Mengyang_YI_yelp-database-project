@@ -1,0 +1,37 @@
+EXPLAIN
+"-> Limit: 100 row(s)  (cost=2.85..2.85 rows=0)
+    -> Sort: market_opportunity DESC, top_10_percent DESC, underrecognized_business DESC, ranked_businesses.performance_rank, ranked_businesses.market_total_reviews DESC, ranked_businesses.city, ranked_businesses.category, ranked_businesses.business_id, limit input to 100 row(s) per chunk  (cost=2.85..2.85 rows=0)
+        -> Filter: (ranked_businesses.market_total_reviews >= 1000)  (cost=2.5..2.5 rows=0)
+            -> Table scan on ranked_businesses  (cost=2.5..2.5 rows=0)
+                -> Materialize CTE ranked_businesses  (cost=0..0 rows=0)
+                    -> Window aggregate with buffering: percent_rank() OVER (PARTITION BY r.city,bc.category ORDER BY r.avg_rating desc,r.review_count desc ) 
+                        -> Sort: city, category, avg_rating DESC, review_count DESC
+                            -> Stream results  (cost=47.8e+6 rows=0)
+                                -> Nested loop inner join  (cost=47.8e+6 rows=0)
+                                    -> Nested loop inner join  (cost=18.1e+6 rows=0)
+                                        -> Filter: (mb.city is not null)  (cost=646359 rows=5.75e+6)
+                                            -> Table scan on mb  (cost=2.5..2.5 rows=0)
+                                                -> Materialize CTE market_benchmarks  (cost=0..0 rows=0)
+                                                    -> Window aggregate with buffering: avg(market_stats.market_avg_rating) OVER ()   (cost=0 rows=0)
+                                                        -> Table scan on <temporary>  (cost=2.5..2.5 rows=0)
+                                                            -> Temporary table  (cost=0..0 rows=0)
+                                                                -> Window aggregate with buffering: avg(market_stats.market_total_reviews) OVER ()   (cost=0 rows=0)
+                                                                    -> Table scan on market_stats  (cost=2.5..2.5 rows=0)
+                                                                        -> Materialize CTE market_stats  (cost=0..0 rows=0)
+                                                                            -> Table scan on <temporary>
+                                                                                -> Aggregate using temporary table
+                                                                                    -> Nested loop inner join  (cost=1.5e+6 rows=0)
+                                                                                        -> Covering index scan on bc using idx_category  (cost=58811 rows=574539)
+                                                                                        -> Index lookup on r using <auto_key0> (business_id = bc.business_id)  (cost=0.25..2.5 rows=10)
+                                                                                            -> Materialize CTE ratings if needed (query plan printed elsewhere)  (cost=0..0 rows=0)
+                                        -> Index lookup on r using <auto_key1> (city = mb.city)  (cost=0.25..3.03 rows=12.1)
+                                            -> Materialize CTE ratings if needed  (cost=0..0 rows=0)
+                                                -> Filter: (count(0) >= 20)
+                                                    -> Table scan on <temporary>
+                                                        -> Aggregate using temporary table
+                                                            -> Nested loop inner join  (cost=7.57e+6 rows=3.32e+6)
+                                                                -> Table scan on r  (cost=1.14e+6 rows=6.63e+6)
+                                                                -> Filter: (b.city is not null)  (cost=0.869 rows=0.5)
+                                                                    -> Single-row index lookup on b using PRIMARY (business_id = r.business_id)  (cost=0.869 rows=1)
+                                    -> Single-row covering index lookup on bc using PRIMARY (business_id = r.business_id, category = mb.category)  (cost=0.427 rows=1)
+"

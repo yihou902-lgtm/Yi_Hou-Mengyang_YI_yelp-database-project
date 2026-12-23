@@ -15,7 +15,7 @@ We use Yelp reviews to help individuals discover businesses and to compare local
 
 ### How to view the results
 
-Extract the project folder. Open recommendation/exports/demo.html in a browser to compare recommendations and inspect individual votes. Open business_intelligence/results/tables.md for the four business analyses. Both work offline.
+Extract the project folder. Open recommendation/results/demo.html in a browser to compare recommendations and inspect individual votes. Open business_intelligence/results/tables.md for the four business analyses. Both work offline.
 
 ### Contents
 
@@ -48,13 +48,14 @@ We obtained the Yelp Academic Dataset through Kaggle (see Section 10). The scrip
 
 ### Table 1. Data used for the two analyses
 
-| Measure | Shared cleaned database |
-| --- | --- |
-| Reviews | 6,990,247 |
-| Businesses | 150,346 |
-| Category links | 663,357 |
+| Measure | Recommendation sample | Business intelligence |
+| --- | --- | --- |
+| Reviews | 300,000 | 6,990,247 |
+| Businesses | 12,451 | 150,346 |
+| Scope | First records in file order | Full imported review table |
+| Category preparation | Split and deduplicate labels | Match the category vocabulary |
 
-Both modules use yelp_project. The BI validation records these counts. Its review dates range from February 16, 2005 to January 19, 2022. No ratings were outside 1–5, no dates were missing, and all review and category business IDs resolved. The source log reports 6,990,280 raw reviews and 33 unmatched records, accounting for the difference in counts.
+The sample loader creates a separate database, yi_yelp_sample, containing 201,703 user IDs. The BI database, yelp_project, contains 663,357 category links. Its review dates range from February 16, 2005 to January 19, 2022. No ratings were outside 1–5, no dates were missing, and all review and category business IDs resolved. The source log reports 6,990,280 raw reviews and 33 unmatched records, accounting for the difference in counts.
 
 The two modules use different units of analysis. For recommendations, repeated ratings by one person at one business become one vote. For market analysis, each review contributes to the measured volume. For example, Buendia Breakfast & Lunch Cafe has 22 reviews in its profile and 23 in the review table. We used the 23 individual records for both the count and the mean. The reason for the discrepancy is unknown.
 
@@ -66,10 +67,10 @@ The two modules use different units of analysis. For recommendations, repeated r
 | Memory | 24 GB | 48 GiB |
 | Operating system | macOS 27.2.1 | macOS 26.6.2 |
 | Python | 3.14.4 | 3.14.10 |
-| MySQL Server | 26.7.0 | 26.10.0 |
+| MySQL Server | 26.10.0 | 26.10.0 |
 | Database tools | Connector/Python 26.10.0 | MySQL client 26.10.0 and Workbench |
 
-The live check on MySQL 26.7.0 reproduced all 322 rows of the BI benchmark from 26.10.0 in order, allowing for 0 and 0.0 formatting. The target is MySQL 8.0.21 or later. We have not independently verified these results on MySQL 8.0.
+Both modules ran locally. The target is MySQL 8.0.21 or later. We have not independently verified these results on MySQL 8.0.
 
 ## 4. User's Guide
 
@@ -79,20 +80,17 @@ Open the two files listed on the cover. In the demo, expand a business to see it
 
 ### Live recommendation demo
 
-Run the commands below from the extracted project root on macOS or Linux with Python 3.10+ and a local MySQL installation. Use the populated yelp_project database. The check reads existing tables. Enter the database password at the terminal prompt.
+Run the commands below from the extracted project root on macOS or Linux with Python 3.10+ and a local MySQL installation. Place the Yelp business and review JSON files in archive/ or set YELP_DATA_DIR. The loader requires permission to create a new database. Skip the loader if yi_yelp_sample already exists. Enter the database password at the terminal prompt.
 
 ```sh
 python3 -m pip install -r recommendation/requirements.txt
-export MYSQL_DATABASE=yelp_project
 python3 recommendation/load_sample.py --check
+python3 recommendation/load_sample.py
+export MYSQL_DATABASE=yi_yelp_sample
 python3 recommendation/app.py
 ```
 
-Open the printed address, normally http://127.0.0.1:8765/. Choose Find picks, expand a business, then try Philadelphia and Restaurants. Use Replace saved list only to overwrite the current snapshot. Stop the server with Ctrl+C. To run a new SQL evaluation in a separate folder, use the following command.
-
-```sh
-python3 recommendation/evaluation.py --size 100 --out recommendation/exports/sql_run
-```
+Open the printed address, normally http://127.0.0.1:8765/. Choose Find picks, expand a business, then try Philadelphia and Restaurants. Use Replace saved list only to overwrite the current snapshot. Stop the server with Ctrl+C. Run python3 recommendation/evaluation.py --size 100 --out exports to reproduce the evaluation.
 
 ### BI reports
 
@@ -110,9 +108,9 @@ python3 scripts/validate.py
 
 The major specialization uses user-based collaborative filtering to recommend businesses the target user has not reviewed.
 
-A user enters a Yelp ID and may specify a city, a category or both. We first average repeated reviews for each user and business. For the demonstration user, _BcWyKQL16ndpBdggh2kNA, the cleaned database contains ratings for 2,199 distinct businesses. This change prevents repeat visits from inflating the number of businesses two people share.
+A user enters a Yelp ID and may specify a city, a category or both. We first average repeated reviews for each user and business. For the demonstration user, _BcWyKQL16ndpBdggh2kNA, the sample contains 184 reviews of 142 distinct businesses. This change prevents repeat visits from inflating the number of businesses two people share.
 
-For each other user we compare ratings x and y on shared businesses only. Cosine similarity equals sum(x × y) divided by the square root of sum(x²) × sum(y²). We require at least three shared businesses and positive similarity. The demonstration user had 21,441 qualifying neighbors.
+For each other user we compare ratings x and y on shared businesses only. Cosine similarity equals sum(x × y) divided by the square root of sum(x²) × sum(y²). We require at least three shared businesses and positive similarity. The demonstration user had 315 qualifying neighbors.
 
 The scoring query passes these neighbors to MySQL through JSON_TABLE. NOT EXISTS excludes businesses the target has reviewed. Each remaining candidate needs votes from at least two distinct neighbors. A vote is the neighbor’s mean rating for that business, including low ratings. The predicted rating is the similarity-weighted mean of the votes.
 
@@ -130,42 +128,43 @@ An EXISTS check applies the requested category without duplicating votes. The qu
 
 Browsing leaves the database unchanged. On an explicit save, the application locks the user row with SELECT FOR UPDATE and replaces that user’s previous yi_user_cosine_v1 list in one transaction. It divides predicted stars by five to satisfy the table’s score constraint. An error rolls back the replacement. Saving an empty list clears the previous results for this algorithm.
 
-The implementation is in recommendation/recommender.py and recommendation/app.py. The read-only verification script checks ranking, filtering, explanation arithmetic and exclusion.
+The implementation is in recommendation/recommender.py and recommendation/app.py. The sample verification script checks ranking, filtering, explanation arithmetic, exclusion and snapshot replacement.
 
 ### 5.2 Recommendation results and evaluation
 
 ### Table 2. Unrestricted recommendations for the demonstration user
 
-| Rank | Business | Supporters | Predicted | Yelp stars |
+| Rank | Business | Supporters | Predicted | Yelp mean |
 | --- | --- | --- | --- | --- |
-| 1 | City & Suburbs Pest Control Company | 27 | 5.00 | 5.00 |
-| 2 | Wise Guy | 27 | 5.00 | 5.00 |
-| 3 | Jo Jo's Professional | 26 | 5.00 | 5.00 |
-| 4 | Cirque du Soleil AMALUNA | 17 | 5.00 | 5.00 |
-| 5 | Esposito's Porchetta | 16 | 5.00 | 5.00 |
-| 6 | Cathedral Basilica of Saint Louis | 15 | 5.00 | 5.00 |
-| 7 | Steves iPhone Repair | 15 | 5.00 | 5.00 |
-| 8 | Haddon Culinary | 15 | 5.00 | 5.00 |
-| 9 | Excel Physical Therapy - Center City | 15 | 5.00 | 4.50 |
-| 10 | Kremer Eye Center | 14 | 5.00 | 4.50 |
+| 1 | Fine Wine & Good Spirits - Premium Collection | 4 | 5.00 | 4.00 |
+| 2 | Blue Sage Vegetarian Grille | 4 | 5.00 | 4.50 |
+| 3 | Biscardi Vision | 4 | 5.00 | 4.50 |
+| 4 | Heads & Tails Beauty Boutique | 4 | 5.00 | 4.50 |
+| 5 | Cappuccio's Meats | 4 | 5.00 | 4.00 |
+| 6 | Heirloom Fine American Cookery | 3 | 5.00 | 4.00 |
+| 7 | Wilensky Locks & Hardware | 3 | 5.00 | 4.50 |
+| 8 | Mood Cafe | 3 | 5.00 | 4.50 |
+| 9 | Kimpton Hotel Monaco Philadelphia | 2 | 5.00 | 4.00 |
+| 10 | Brandywine River Museum of Art | 2 | 5.00 | 4.00 |
 
-All 187 supporting ratings were five stars. The top two businesses each had 27 supporters, so business ID broke the tie. Excel Physical Therapy ranked ninth with 15 five-star ratings despite a Yelp average of 4.50. Filtering for Philadelphia restaurants placed Fresh Donuts first.
+The first business received four five-star votes with weights 0.9866, 0.9782, 0.9596 and 0.8797. Its prediction was 5.00 despite a business-wide average of 4.00. All ten predictions tied. Filtering for Philadelphia restaurants moved Heirloom Fine American Cookery from sixth to first without changing its score. Cucina Zapata entered at rank eight with 4.86 stars.
 
 ### Leave-one-business-out evaluation
 
-The current SQL evaluator selects the 100 users with the most distinct reviewed businesses. It hides each user's latest business, breaking timestamp ties by business ID, and removes all their reviews of it before computing similarity. It checks the full candidate set for a prediction before limiting the display to ten.
+We selected the 100 users with the most distinct reviewed businesses. For each, we withheld all of that user’s reviews of the most recently reviewed business, resolving timestamp ties by business ID. We recomputed neighbors before scoring and kept other users’ ratings available. We checked the hidden business against all candidates before limiting the list to ten.
 
-### Table 3. Archived NumPy evaluation on yelp_project
-
-These results come from a separate batch experiment in recommendation/exports/previous_numpy_run/. We recalculated coverage and error from trials.csv. A new 100-user run of the current SQL evaluator remains pending.
+### Table 3. Results from trials.csv and metrics.csv
 
 | Measure | Result | Interpretation |
 | --- | --- | --- |
-| Full lists | 100/100 | All users received ten recommendations |
-| Holdout coverage | 94/100 | Hidden businesses with a predicted rating |
-| Mean absolute error | 0.659 stars | Average error across the 94 scored cases |
+| User coverage | 100/100 | At least one recommendation |
+| Full lists | 97/100 | Ten businesses returned |
+| Mean list length | 9.82 | 982 positions across 100 lists |
+| Distinct candidates | 2,747 | Union before truncation |
+| Holdout coverage | 44/100 | Hidden business received a score |
+| Mean absolute error | 0.715 stars | Mean absolute difference for 44 predictions |
 
-Six cases had no prediction and contributed no error term. Coverage does not measure how often a hidden business ranked in the top ten. For example, the archived estimate for Wolff's Apple House was 4.46 stars against an observed 4.25, an absolute error of 0.21 stars.
+The other 56 hidden businesses had insufficient support and were excluded from the error calculation. Neither coverage metric measures a top-ten hit. For example, the demonstration user had 497 eligible candidates after withholding Pho Street. The system returned ten suggestions but could not score Pho Street.
 
 ## 6. Minor Specialization
 
@@ -356,14 +355,14 @@ The largest observed saving was 85.113 seconds for Q5. Q7 illustrates why early 
 
 ### Recommendation outputs
 
-The live SQL check reproduced all ten business IDs in rank order. It also verified the weighted scores, exclusion of reviewed businesses, individual and combined filters, and behavior for an unknown user. Appendix A, R1–R5 (pp. 14–18), shows the search, ranking, explanation, filters and review history.
+All 100 active users received at least one recommendation. The model scored the specific hidden business for 44 users, with a mean absolute error of 0.715 stars on those 44 predictions. The files below are in recommendation/results/. Appendix A, R1–R5 (pp. 14–18), shows the search, ranking, explanation, filters and saved list. Images are in recommendation/results/screenshots/.
 
-| Files in recommendation/exports/ | Contents |
+| Files | Contents |
 | --- | --- |
-| history.csv and neighbors.csv | 2,199 reviewed businesses and 21,441 similar users |
-| top10.csv and explanations.csv | Ten ranked businesses and 187 supporting votes |
-| demo.html and screenshots/ | Offline results and five interface captures |
-| previous_numpy_run/ | Archived trials.csv and metrics.csv for Table 3 |
+| history.csv and neighbors.csv | 142 distinct reviewed businesses and 315 neighbors |
+| top10.csv and explanations.csv | Ten ranked businesses and 33 supporting votes |
+| trials.csv and metrics.csv | 100 holdouts and aggregate performance measures |
+| demo.html | Unrestricted and filtered results with explanations |
 
 ### Business intelligence outputs
 
@@ -390,7 +389,7 @@ The validation and index exports document the source tables. The timing log and 
 
 ## 9. Limitations and Future Work
 
-1. The most active users have unusually rich review histories. Test random samples and report top-ten hit rates for users with different activity levels.
+1. The file prefix and active-user cohort favor shared history. Test random samples and report top-ten hit rates for users with different activity levels.
 
 2. Unanimous votes from a few neighbors can produce ties. Compare predictions with a business-mean baseline and shrink estimates toward it when support is low.
 
@@ -402,11 +401,11 @@ The validation and index exports document the source tables. The timing log and 
 
 ### Interpreting the results
 
-The recommendation example and the market analysis expose a common problem with star ratings. Twenty-seven unanimous votes yielded a 5.00 prediction for the first recommendation. In Tucson, 23 reviews yielded a 5.00 business mean. The first number estimates one user’s preference. The second summarizes observed ratings. In both cases, the supporting observations help readers judge how much confidence to place in the score.
+The recommendation example and the market analysis expose a common problem with star ratings. Four unanimous votes yielded a 5.00 prediction for the first recommendation. In Tucson, 23 reviews yielded a 5.00 business mean. The first number estimates one user’s preference. The second summarizes observed ratings. In both cases, the supporting observations help readers judge how much confidence to place in the score.
 
 ## 10. External Code and Acknowledgments
 
-The Yelp Academic Dataset came from Kaggle at https://www.kaggle.com/datasets/yelp-dataset/yelp-dataset/data. The team built on its Phase I work for this course and reports no additional code borrowed from other authors, courses, research or employment. External software includes MySQL Server, the MySQL client, Workbench, Connector/Python and the Python standard library. The earlier batch evaluation used NumPy.
+The Yelp Academic Dataset came from Kaggle at https://www.kaggle.com/datasets/yelp-dataset/yelp-dataset/data. The team built on its Phase I work for this course and reports no additional code borrowed from other authors, courses, research or employment. External software includes MySQL Server, the MySQL client, Workbench, Connector/Python and the Python standard library.
 
 OpenAI Codex assisted with recommendation code, SQL adaptation, import paths, testing, benchmarking, output checks, screenshots, schema annotations, documentation and preparation of this report. SOURCES.md lists the data and software sources.
 
@@ -430,13 +429,13 @@ The complete SQL and Python files are in the project directory. The excerpts in 
 
 | File under recommendation/ | Purpose |
 | --- | --- |
-| load_sample.py, database.py | Check the cleaned tables and connect to MySQL |
+| load_sample.py, database.py | Create the sample and connect to MySQL |
 | recommendation_queries.sql | History, neighbor selection, ranking and storage SQL |
 | recommendation_ddl.sql | Reference definition of the recommendation table |
 | recommender.py | Bind SQL parameters and save a ranked list atomically |
 | app.py | Run the local recommendation interface |
-| evaluation.py, verify.py | Evaluate holdouts and check behavior on the cleaned database |
-| exports/demo.html | Inspect the cleaned database example offline |
+| evaluation.py, verify.py | Evaluate holdouts and check behavior on the sample |
+| results/demo.html | Inspect the archived example offline |
 
 ### Business intelligence code
 
@@ -456,33 +455,33 @@ Each module has its own README.md and requirements.txt. USER_GUIDE.md covers set
 
 ## Appendix A. Recommendation output R1
 
-Enter a Yelp user ID in the live application. Leave both optional fields blank for an unrestricted search, or enter a city and a category to narrow the results.
+Search by user ID with optional city and category filters.
 
-![Recommendation output R1](recommendation/exports/screenshots/01-search.jpg)
+![Recommendation output R1](recommendation/results/screenshots/01-search.jpg)
 
 ## Appendix A. Recommendation output R2
 
-The offline export shows ten predictions for a user with 2,199 reviewed businesses and 21,441 neighbors. The first two businesses each have 27 supporters.
+The unrestricted ranking shows the predicted rating and number of supporters.
 
-![Recommendation output R2](recommendation/exports/screenshots/02-ranking.jpg)
+![Recommendation output R2](recommendation/results/screenshots/02-ranking.jpg)
 
 ## Appendix A. Recommendation output R3
 
-All 27 supporters gave the first business five stars. The similarity weights vary, but a weighted mean of identical ratings remains 5.00.
+The expanded result lists the four votes behind the 5.00 prediction.
 
-![Recommendation output R3](recommendation/exports/screenshots/03-explanation.jpg)
+![Recommendation output R3](recommendation/results/screenshots/03-explanation.jpg)
 
 ## Appendix A. Recommendation output R4
 
-Applying both Philadelphia and Restaurants before ranking produces a new top ten. Fresh Donuts ranks first and Dolores ranks tenth.
+The Philadelphia restaurant filter moves Heirloom from sixth to first.
 
-![Recommendation output R4](recommendation/exports/screenshots/04-filter.jpg)
+![Recommendation output R4](recommendation/results/screenshots/04-filter.jpg)
 
 ## Appendix A. Recommendation output R5
 
-The review history lists one row per business. The latest entry, Wolff’s Apple House, averages 4.25 stars. The holdout test hides every visit to that business for this user.
+The saved list contains ten entries. Capofitto ranks tenth with 4.67 stars.
 
-![Recommendation output R5](recommendation/exports/screenshots/05-history.jpg)
+![Recommendation output R5](recommendation/results/screenshots/05-saved.jpg)
 
 ## Appendix A. Figure 1. Source validation
 

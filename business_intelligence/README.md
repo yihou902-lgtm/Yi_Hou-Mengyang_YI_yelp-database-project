@@ -54,10 +54,10 @@ python3 scripts/validate.py
 
 Override `BI_LOGIN` or `DB_NAME` for a different login path or database. Omit `--benchmark` for optimized reports only. Each run replaces matching CSVs and tables. Use a stable dataset because each statement runs in a separate read-only transaction. Check the exit status before using any files from a run. New files are staged until all checks pass. Prior outputs for skipped modes remain in place.
 
-Run these commands from business_intelligence/. The local MySQL client needs --commands=ON for the SOURCE statements in run_all.sql. Omit that option on older clients where SOURCE is already enabled and the option is unavailable.
+Optional SQL-only execution and deeper plan collection follow.
 
 ```sh
-mysql --login-path=yelp --commands=ON yelp_project --table < sql/run_all.sql
+mysql --login-path=yelp yelp_project --table < sql/run_all.sql
 mysql --login-path=yelp yelp_project < sql/05_query_optimization.sql
 python3 scripts/export_results.py --benchmark --analyze
 ```

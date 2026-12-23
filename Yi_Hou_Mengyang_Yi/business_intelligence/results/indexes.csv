@@ -1,0 +1,12 @@
+TABLE_NAME,INDEX_NAME,SEQ_IN_INDEX,COLUMN_NAME,NON_UNIQUE
+business,idx_business_city_state,1,city,1
+business,idx_business_city_state,2,state,1
+business,idx_business_stars,1,stars,1
+business,PRIMARY,1,business_id,0
+business_category,idx_category,1,category,1
+business_category,PRIMARY,1,business_id,0
+business_category,PRIMARY,2,category,0
+review,idx_review_business_date,1,business_id,1
+review,idx_review_business_date,2,date,1
+review,idx_review_user,1,user_id,1
+review,PRIMARY,1,review_id,0

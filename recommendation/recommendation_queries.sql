@@ -27,16 +27,16 @@ ORDER BY similarity DESC, shared DESC, user_id
 
 -- name: candidates
 -- Q4-8. Pass the same neighbors displayed by the UI as a bound JSON array.
-WITH seen AS (
- SELECT DISTINCT business_id FROM review
- WHERE user_id=%(uid)s AND NOT (business_id <=> %(hidden)s)
-), votes AS (
+WITH votes AS (
  SELECT r.business_id, n.user_id, n.similarity, AVG(r.stars) AS rating
  FROM JSON_TABLE(%(neighbors)s, '$[*]' COLUMNS (
    user_id VARCHAR(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci PATH '$.user_id',
    similarity DOUBLE PATH '$.similarity'
  )) AS n JOIN review r ON r.user_id=n.user_id COLLATE utf8mb4_unicode_ci
- WHERE NOT EXISTS (SELECT 1 FROM seen WHERE seen.business_id=r.business_id)
+ WHERE NOT EXISTS (
+   SELECT 1 FROM review old WHERE old.user_id=%(uid)s
+   AND old.business_id=r.business_id AND NOT (old.business_id <=> %(hidden)s)
+ )
  GROUP BY r.business_id,n.user_id,n.similarity
 ), scores AS (
  -- Keep all votes, including low ratings, to avoid inflating predictions.
@@ -45,10 +45,7 @@ WITH seen AS (
  FROM votes GROUP BY business_id HAVING COUNT(*) >= 2
 ), ranked AS (
  SELECT ROW_NUMBER() OVER (ORDER BY s.predicted DESC,s.supporters DESC,s.business_id) AS position_no,
-        s.*, b.name, b.city, b.state,
-        (SELECT GROUP_CONCAT(bc.category ORDER BY bc.category SEPARATOR ', ')
-         FROM business_category bc WHERE bc.business_id=s.business_id) AS categories,
-        b.stars AS yelp_stars
+        s.*, b.name, b.city, b.state, b.categories, b.stars AS yelp_stars
  FROM scores s JOIN business b USING (business_id)
  WHERE (%(city)s IS NULL OR b.city=%(city)s)
  AND (%(category)s IS NULL OR EXISTS (

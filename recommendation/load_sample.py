@@ -1,57 +1,53 @@
-"""Check the existing Yelp database and preview recommendations without writes."""
-import argparse
-import csv
+"""Load a reproducible review prefix into a NEW, separate MySQL database."""
+import json
+import sys
+from itertools import islice
 from pathlib import Path
-
-from mysql.connector import Error
-
 from database import connect
-from recommender import DEMO, recommend
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from yelp_paths import input_files
+
+LIMIT = 300000
 
 
-def load(uid=DEMO, check_only=False):
-    with connect() as db:
-        db.start_transaction(readonly=True)
-        print(f"Connected to {db.database}")
-        with db.cursor() as cur:
-            for table, columns in (
-                ("review", "user_id, business_id, stars, date"),
-                ("business", "business_id, name, city, state, stars"),
-                ("business_category", "business_id, category"),
-            ):
-                cur.execute(f"SELECT {columns} FROM {table} LIMIT 1")
-                if cur.fetchone() is None:
-                    raise SystemExit(f"{db.database}.{table} is empty")
-                print(f"{table}: OK")
-            if check_only:
-                baseline = Path(__file__).resolve().parents[1] / 'business_intelligence/results/validation.csv'
-                with baseline.open(encoding='utf8') as f:
-                    reference = next(csv.DictReader(f))
-                for table, key in [('business', 'businesses'), ('business_category', 'category_links'),
-                                   ('review', 'reviews')]:
-                    cur.execute(f"SELECT COUNT(*) FROM {table}")
-                    count = cur.fetchone()[0]
-                    expected = int(reference[key])
-                    print(f"{table}: {count:,} rows (BI validation: {expected:,})")
-                    if count != expected:
-                        raise SystemExit(f"{table} differs from the cleaned BI snapshot")
-                return
-
-        _, items, _ = recommend(db, uid)
-        print(f"Recommendations for {uid}")
-        if not items:
-            print("No recommendations. Try --user with an active reviewer ID.")
-        for item in items:
-            print(f"{item['position_no']}. {item['name']} ({item['city']}) "
-                  f"{item['predicted']:.2f}/5")
+def records(path):
+    with path.open(encoding='utf8') as f:
+        yield from map(json.loads, f)
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="Check tables and compare counts with the BI snapshot")
-    parser.add_argument("--user", default=DEMO, help="Yelp user ID for the preview")
-    args = parser.parse_args()
-    try:
-        load(args.user, args.check)
-    except Error as exc:
-        raise SystemExit(f"MySQL error: {exc}") from exc
+def insert(cur, table, fields, rows):
+    sql = f"INSERT INTO {table} ({fields}) VALUES ({','.join(['%s'] * len(fields.split(',')))})"
+    rows = iter(rows)
+    while batch := list(islice(rows, 2000)):
+        cur.executemany(sql, batch)
+
+
+def load():
+    files = input_files("business", "review")
+    schema = (ROOT / 'Create database1').read_text(encoding="utf-8").split('USE yelp_project;', 1)[1]
+    with connect(server_only=True) as db, db.cursor() as cur:
+        cur.execute("CREATE DATABASE yi_yelp_sample CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci")
+        cur.execute("USE yi_yelp_sample")
+        for statement in schema.split(';'):
+            if statement.strip():
+                cur.execute(statement)
+        fields = 'review_id,user_id,business_id,stars,date'
+        reviews = [tuple(r[k] for k in fields.split(',')) for r in islice(records(files['review']), LIMIT)]
+        ids = {r[2] for r in reviews}
+        users = sorted({r[1] for r in reviews})
+        businesses = [b for b in records(files['business']) if b['business_id'] in ids]
+        cols = 'business_id,name,city,state,stars,categories'
+        insert(cur, 'business', cols, (tuple(b[k] for k in cols.split(',')) for b in businesses))
+        insert(cur, '`user`', 'user_id', ((u,) for u in users))
+        insert(cur, 'business_category', 'business_id,category',
+               ((b['business_id'], c.strip()) for b in businesses
+                for c in sorted(set(map(str.strip, (b['categories'] or '').split(',')))) if c))
+        insert(cur, 'review', fields, reviews)
+        db.commit()
+        print(len(reviews), len(users), len(businesses))
+
+
+if __name__ == '__main__':
+    load()

@@ -1,33 +1,31 @@
 # Running the recommendation demo
 
 ## View results without a database
-Open [the included demo](recommendation/exports/demo.html) in a browser. No database is needed to view it. To refresh it from the cleaned database, run `python3 recommendation/app.py --export`. Expand any business to inspect the ratings and similarity weights. The second list shows Philadelphia restaurants. For the four business reports, open business_intelligence/results/tables.md or the q5.csv through q8.csv files in the same folder.
+Extract the ZIP first. Open recommendation/results/demo.html in a browser. Expand any business to inspect the ratings and similarity weights. The second list shows Philadelphia restaurants. For the four business reports, open business_intelligence/results/tables.md or the q5.csv through q8.csv files in the same folder.
 
-## Connect to the existing database
-Use Python 3.10+ and MySQL 8.0.21+ with populated review, business and business_category tables. The default connection is root on localhost, port 3306, database yelp_project. Override MYSQL_USER, MYSQL_HOST, MYSQL_PORT as needed. Keep MYSQL_DATABASE set to yelp_project. Enter the password when prompted. On Windows, use py in place of python3.
-
+## Create a separate sample
+Use Python 3.10+ and MySQL 8.0.21+ with permission to create a database. We tested with MySQL 26.10.0. Start in the extracted project folder. On Windows, use py in place of python3. The loader reads the business file and the first 300,000 reviews from archive/. It stops if yi_yelp_sample already exists. Reuse a completed sample by skipping the loader.
     python3 -m pip install -r recommendation/requirements.txt
     python3 recommendation/load_sample.py --check
     python3 recommendation/load_sample.py
-    python3 recommendation/verify.py
-
-The first script invocation compares source row counts with the recorded BI snapshot. The second previews live recommendations. The final check tests filters, scoring, exclusion and cold start. All three commands are read-only.
+The expected counts are 300,000 reviews, 201,703 users and 12,451 businesses. The default login is root on localhost, port 3306. Set MYSQL_USER, MYSQL_HOST or MYSQL_PORT as needed. Enter the password at the prompt.
 
 ## Start the local application
-
+Select the sample in the same terminal. Use the first line on macOS or Linux, or the second in Windows PowerShell. Then run the application.
+    export MYSQL_DATABASE=yi_yelp_sample
+    $env:MYSQL_DATABASE = "yi_yelp_sample"
     python3 recommendation/app.py
-
 Open the printed address, usually http://127.0.0.1:8765/. Click Find picks with the prefilled ID. Try Philadelphia and Restaurants together. Expand the first row to inspect its supporters. Replace saved list overwrites this user's previous list for this algorithm, even if the new list is empty. Stop the server with Ctrl+C.
 
-## Evaluate recommendations
-The SQL evaluator reads yelp_project. This command writes fresh results to recommendation/exports/sql_run/. The earlier NumPy results are archived separately in recommendation/exports/previous_numpy_run/. The size controls the number of test users. Each prediction uses the full cleaned history except for the held-out business of the test user.
-
-    python3 recommendation/evaluation.py --size 100 --out recommendation/exports/sql_run
+## Check the sample
+Use the same sample setting. The verification script exercises writes on the disposable sample. Evaluation writes a fresh set of files to exports/.
+    python3 recommendation/verify.py
+    python3 recommendation/evaluation.py --size 100 --out exports
 
 # Full import and business reports
 
 ## Load a fresh database
-Skip the import if the cleaned yelp_project database is already populated. Start from the extracted project root. Run Create database1 as SQL in MySQL Workbench on a fresh local instance. The first three importers use root on localhost and the yelp_project schema. Check the four JSON files, then run the commands in order.
+The full import is optional for the recommendation demo. Start from the extracted project root. Run Create database1 as SQL in MySQL Workbench on a fresh local instance. The first three importers use root on localhost and the yelp_project schema. Check the four JSON files, then run the commands in order.
     python3 yelp_paths.py
     python3 "import business"
     python3 "import User"

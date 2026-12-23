@@ -1,0 +1,70 @@
+
+import json
+import getpass
+from yelp_paths import input_files
+import mysql.connector
+
+file_path = input_files("business")["business"]
+
+# Connect to MySQL.
+conn = mysql.connector.connect(
+    host="localhost",
+    user="root",
+    password=getpass.getpass("Enter your MySQL password: "),
+    database="yelp_project"
+)
+
+cursor = conn.cursor()
+
+sql = """
+INSERT INTO business (
+    business_id, name, address, city, state,
+    postal_code, latitude, longitude, stars,
+    review_count, is_open, attributes, categories, hours
+)
+VALUES (
+    %s, %s, %s, %s, %s,
+    %s, %s, %s, %s,
+    %s, %s, %s, %s, %s
+)
+ON DUPLICATE KEY UPDATE business_id = business_id
+"""
+
+count = 0
+
+try:
+    with open(file_path, "r", encoding="utf-8") as file:
+        for line in file:
+
+            data = json.loads(line)
+
+            values = (
+                data["business_id"],
+                data["name"],
+                data.get("address"),
+                data.get("city"),
+                data.get("state"),
+                data.get("postal_code"),
+                data.get("latitude"),
+                data.get("longitude"),
+                data.get("stars"),
+                data.get("review_count"),
+                data.get("is_open"),
+                json.dumps(data["attributes"]) if data.get("attributes") is not None else None,
+                data.get("categories"),
+                json.dumps(data["hours"]) if data.get("hours") is not None else None
+            )
+
+            cursor.execute(sql, values)
+            count += 1
+
+    conn.commit()
+    print(f"Successfully processed {count} business records.")
+
+except Exception:
+    conn.rollback()
+    raise
+
+finally:
+    cursor.close()
+    conn.close()

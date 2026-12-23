@@ -21,7 +21,6 @@ def evaluate(db, size):
         trials.append(dict(user_id=uid, hidden=test['business_id'], actual=test['rating'],
                            predicted=score, absolute_error=error, candidates=len(candidates),
                            returned=min(10,len(candidates))))
-        print(f'Evaluated {len(trials)}/{size} users', flush=True)
     n = len(trials)
     if not n:
         raise ValueError('No users with at least ten reviewed businesses')
@@ -44,11 +43,10 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--size', type=int, default=100)
     parser.add_argument('--user', default=DEMO)
-    parser.add_argument('--out', type=Path, default=Path(__file__).with_name('exports'))
+    parser.add_argument('--out', type=Path, default=Path('exports'))
     args = parser.parse_args()
     args.out.mkdir(exist_ok=True, parents=True)
     with connect() as db:
-        db.start_transaction(readonly=True)
         neighbors, items, votes = recommend(db, args.user)
         for name, rows in [('history', query(db,'history',uid=args.user)), ('neighbors',neighbors),
                            ('top10',items), ('explanations',votes)]:

@@ -1,0 +1,33 @@
+EXPLAIN
+"-> Limit: 500 row(s)
+    -> Sort: n.category, n.negative_rank, n.business_id, t.review_year, limit input to 500 row(s) per chunk
+        -> Stream results  (cost=4.03e+6 rows=0)
+            -> Nested loop inner join  (cost=4.03e+6 rows=0)
+                -> Nested loop inner join  (cost=502945 rows=349865)
+                    -> Filter: (n.negative_rank <= 10)  (cost=118094 rows=349865)
+                        -> Table scan on n  (cost=2.5..2.5 rows=0)
+                            -> Materialize CTE negative_ranked  (cost=0..0 rows=0)
+                                -> Window aggregate: rank() OVER (PARTITION BY bc.category ORDER BY t.negative_ratio desc ) 
+                                    -> Sort: bc.category, t.negative_ratio DESC
+                                        -> Stream results  (cost=294246 rows=0)
+                                            -> Nested loop inner join  (cost=294246 rows=0)
+                                                -> Covering index lookup on bc using idx_category (category = 'Restaurants')  (cost=31821 rows=90914)
+                                                -> Index lookup on t using <auto_key0> (business_id = bc.business_id)  (cost=0.25..2.89 rows=11.5)
+                                                    -> Materialize CTE totals  (cost=0..0 rows=0)
+                                                        -> Filter: (sum(annual.yearly_review_count) >= 20)
+                                                            -> Table scan on <temporary>
+                                                                -> Aggregate using temporary table
+                                                                    -> Table scan on annual  (cost=2.5..2.5 rows=0)
+                                                                        -> Materialize CTE annual if needed  (cost=0..0 rows=0)
+                                                                            -> Table scan on <temporary>
+                                                                                -> Aggregate using temporary table
+                                                                                    -> Table scan on review  (cost=1.14e+6 rows=6.63e+6)
+                    -> Single-row index lookup on b using PRIMARY (business_id = n.business_id)  (cost=1 rows=1)
+                -> Index lookup on t using <auto_key0> (business_id = n.business_id)  (cost=0.25..10.1 rows=40.3)
+                    -> Materialize CTE rating_trends  (cost=0..0 rows=0)
+                        -> Window aggregate with buffering: lag(annual.review_year) OVER w, lag(annual.yearly_avg_rating) OVER w  (cost=0 rows=0)
+                            -> Sort: annual.business_id, annual.review_year  (cost=2.85..2.85 rows=0)
+                                -> Filter: (annual.review_year is not null)  (cost=2.5..2.5 rows=0)
+                                    -> Table scan on annual  (cost=2.5..2.5 rows=0)
+                                        -> Materialize CTE annual if needed (query plan printed elsewhere)  (cost=0..0 rows=0)
+"

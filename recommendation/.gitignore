@@ -2,14 +2,4 @@ __pycache__/
 !results/*.csv
 
 .venv/
-exports/*
-!exports/demo.html
-!exports/history.csv
-!exports/neighbors.csv
-!exports/top10.csv
-!exports/explanations.csv
-!exports/screenshots/
-!exports/previous_numpy_run/
-exports/previous_numpy_run/*
-!exports/previous_numpy_run/metrics.csv
-!exports/previous_numpy_run/trials.csv
+exports/
